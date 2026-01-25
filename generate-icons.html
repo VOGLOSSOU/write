@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Générateur d'icônes Write</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: #F5F5F5;
+            padding: 20px;
+        }
+        .container {
+            background: #FFFFFF;
+            padding: 40px;
+            border: 2px solid #000000;
+            max-width: 600px;
+            text-align: center;
+        }
+        h1 {
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+        p {
+            color: #666666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        .preview {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        canvas {
+            border: 2px solid #000000;
+        }
+        button {
+            background: #000000;
+            color: #FFFFFF;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px;
+        }
+        button:hover {
+            opacity: 0.8;
+        }
+        .info {
+            background: #F5F5F5;
+            padding: 20px;
+            margin-top: 30px;
+            border-left: 4px solid #000000;
+            text-align: left;
+        }
+        .info h3 {
+            margin-top: 0;
+        }
+        .info ol {
+            padding-left: 20px;
+        }
+        .info code {
+            background: #E0E0E0;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Générateur d'icônes Write</h1>
+        <p>Téléchargez les icônes PWA pour Write.</p>
+        
+        <div class="preview">
+            <div>
+                <canvas id="canvas-192" width="192" height="192"></canvas>
+                <p><strong>192x192</strong></p>
+            </div>
+            <div>
+                <canvas id="canvas-512" width="512" height="512"></canvas>
+                <p><strong>512x512</strong></p>
+            </div>
+        </div>
+
+        <button onclick="downloadIcon('192')">Télécharger icon-192.png</button>
+        <button onclick="downloadIcon('512')">Télécharger icon-512.png</button>
+
+        <div class="info">
+            <h3>Instructions</h3>
+            <ol>
+                <li>Téléchargez les deux icônes (192x192 et 512x512)</li>
+                <li>Placez-les dans le même dossier que <code>write.html</code></li>
+                <li>Les fichiers doivent s'appeler <code>icon-192.png</code> et <code>icon-512.png</code></li>
+                <li>Votre PWA est prête à être installée</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        function drawIcon(canvas, size) {
+            const ctx = canvas.getContext('2d');
+            
+            // Fond noir
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, size, size);
+            
+            // Icône stylo (minimaliste)
+            ctx.fillStyle = '#FFFFFF';
+            
+            const centerX = size / 2;
+            const centerY = size / 2;
+            const penWidth = size * 0.08;
+            const penHeight = size * 0.5;
+            
+            // Rotation du stylo (45 degrés)
+            ctx.save();
+            ctx.translate(centerX, centerY);
+            ctx.rotate(-Math.PI / 4);
+            
+            // Corps du stylo
+            ctx.fillRect(-penWidth / 2, -penHeight / 2, penWidth, penHeight);
+            
+            // Pointe du stylo
+            ctx.beginPath();
+            ctx.moveTo(-penWidth / 2, penHeight / 2);
+            ctx.lineTo(0, penHeight / 2 + penWidth);
+            ctx.lineTo(penWidth / 2, penHeight / 2);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Haut du stylo (gomme)
+            ctx.fillStyle = '#CCCCCC';
+            ctx.fillRect(-penWidth / 2, -penHeight / 2 - penWidth / 2, penWidth, penWidth / 2);
+            
+            ctx.restore();
+        }
+
+        // Dessiner les icônes
+        drawIcon(document.getElementById('canvas-192'), 192);
+        drawIcon(document.getElementById('canvas-512'), 512);
+
+        // Télécharger l'icône
+        function downloadIcon(size) {
+            const canvas = document.getElementById(`canvas-${size}`);
+            const link = document.createElement('a');
+            link.download = `icon-${size}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+    </script>
+</body>
+</html>
