@@ -145,22 +145,17 @@
             position: absolute;
             top: 20px;
             right: 20px;
-            background: #FF0000;
-            color: #FFFFFF;
+            background: transparent;
+            color: #999999;
             border: none;
-            padding: 8px 12px;
+            padding: 4px;
             cursor: pointer;
-            font-size: 14px;
-            opacity: 0;
-            transition: opacity 0.2s;
-        }
-
-        .note-card:hover .note-card-delete {
-            opacity: 1;
+            font-size: 18px;
+            transition: color 0.2s;
         }
 
         .note-card-delete:hover {
-            background: #CC0000;
+            color: #FF0000;
         }
 
         /* Add Note Button */
@@ -423,9 +418,8 @@
             }
 
             .note-card-delete {
-                opacity: 1;
-                font-size: 12px;
-                padding: 6px 10px;
+                font-size: 16px;
+                padding: 4px;
             }
         }
     </style>
@@ -531,7 +525,7 @@
 
                 return `
                     <div class="note-card" onclick="openNote('${note.id}')">
-                        <button class="note-card-delete" onclick="event.stopPropagation(); deleteNote('${note.id}')">Supprimer</button>
+                        <button class="note-card-delete" onclick="event.stopPropagation(); deleteNote('${note.id}')">🗑️</button>
                         <div class="note-card-title">${note.title}</div>
                         <div class="note-card-preview">${preview}${preview.length >= 150 ? '...' : ''}</div>
                         <div class="note-card-date">${date}</div>
@@ -623,10 +617,6 @@
             note.timestamp = Date.now();
             saveNotes();
             showToast('Note enregistrée !');
-            
-            setTimeout(() => {
-                closeEditor();
-            }, 500);
         }
 
         // Save current note
