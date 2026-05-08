@@ -13,6 +13,7 @@
     <link rel="apple-touch-icon" href="./icon-192.png">
     
     <!-- iOS PWA Support -->
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="apple-mobile-web-app-title" content="Write">
@@ -62,6 +63,7 @@
             padding: 20px;
             text-align: center;
             border-bottom: 2px solid #000000;
+            position: relative;
         }
 
         .header h1 {
@@ -69,6 +71,31 @@
             font-weight: 600;
             letter-spacing: -0.5px;
         }
+
+        .header-sync-btn {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.3);
+            color: rgba(255,255,255,0.6);
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 500;
+            font-family: inherit;
+            letter-spacing: 0.3px;
+            transition: all 0.2s;
+        }
+
+        .header-sync-btn:hover {
+            border-color: #FFFFFF;
+            color: #FFFFFF;
+        }
+
+        .header-sync-btn.synced { color: #66BB6A; border-color: #66BB6A; }
+        .header-sync-btn.error  { color: #EF5350; border-color: #EF5350; }
 
         /* Container */
         .container {
@@ -237,29 +264,36 @@
 
         .editor-toolbar {
             background: #FAFAFA;
-            padding: 12px 20px;
+            padding: 8px 20px;
             border-bottom: 1px solid #E0E0E0;
             display: flex;
-            gap: 8px;
+            gap: 2px;
             align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
         }
 
         .editor-toolbar button {
-            padding: 10px;
-            font-size: 16px;
-            min-width: 40px;
-            height: 40px;
+            padding: 6px 11px;
+            font-size: 13px;
+            font-weight: 600;
+            height: 32px;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: #FFFFFF;
-            border: 1px solid #E0E0E0;
+            background: transparent;
+            border: none;
             cursor: pointer;
+            color: #555555;
+            border-radius: 3px;
+            letter-spacing: -0.2px;
+            font-family: inherit;
         }
 
         .editor-toolbar button:hover {
-            background: #F5F5F5;
-            border-color: #000000;
+            background: #E8E8E8;
+            color: #000000;
         }
 
         .toolbar-divider {
@@ -283,13 +317,15 @@
         }
 
         .note-content-editor {
-            min-height: calc(100vh - 300px);
-            padding: 20px;
-            font-size: 16px;
-            line-height: 1.8;
+            min-height: calc(100vh - 240px);
+            padding: 40px 20px 100px;
+            font-size: 17px;
+            line-height: 1.85;
             outline: none;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            letter-spacing: -0.2px;
+            letter-spacing: -0.1px;
+            max-width: 720px;
+            margin: 0 auto;
         }
 
         .note-content-editor:empty:before {
@@ -299,6 +335,49 @@
 
         .note-content-editor:focus:before {
             content: '';
+        }
+
+        .note-content-editor p { margin-bottom: 1em; }
+
+        .note-content-editor h1 {
+            font-size: 1.85em;
+            font-weight: 700;
+            line-height: 1.25;
+            margin: 1.4em 0 0.4em;
+            letter-spacing: -0.5px;
+        }
+
+        .note-content-editor h2 {
+            font-size: 1.25em;
+            font-weight: 600;
+            line-height: 1.35;
+            margin: 1.2em 0 0.3em;
+            letter-spacing: -0.3px;
+        }
+
+        .note-content-editor blockquote {
+            border-left: 3px solid #000000;
+            padding: 0.2em 0 0.2em 1.2em;
+            margin: 1em 0;
+            color: #555555;
+            font-style: italic;
+        }
+
+        .note-content-editor ul,
+        .note-content-editor ol {
+            padding-left: 1.5em;
+            margin-bottom: 1em;
+        }
+
+        .note-content-editor li { line-height: 1.85; margin-bottom: 0.25em; }
+
+        .editor-footer {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 0 20px 30px;
+            font-size: 12px;
+            color: #CCCCCC;
+            text-align: right;
         }
 
         /* Modal */
@@ -428,6 +507,7 @@
     <!-- Header -->
     <div class="header">
         <h1>write</h1>
+        <button class="header-sync-btn" id="header-sync-btn" onclick="openSyncModal()">GitHub</button>
     </div>
 
     <!-- Notes List View -->
@@ -442,22 +522,22 @@
         <div class="editor-header">
             <button class="back-btn" onclick="closeEditor()">← Retour</button>
         </div>
-        <input type="text" id="note-title" class="note-title-input" placeholder="Titre de la note" readonly>
+        <input type="text" id="note-title" class="note-title-input" placeholder="Titre de la note">
         <div class="editor-toolbar">
-            <button onclick="formatText('bold')" title="Gras (Ctrl+B)">
-                <strong>B</strong>
-            </button>
-            <button onclick="formatText('italic')" title="Italique (Ctrl+I)">
-                <em>I</em>
-            </button>
-            <button onclick="formatText('underline')" title="Souligné (Ctrl+U)">
-                <u>U</u>
-            </button>
+            <button onclick="formatBlock('h1')" title="Titre (Ctrl+1)">H1</button>
+            <button onclick="formatBlock('h2')" title="Sous-titre (Ctrl+2)">H2</button>
             <div class="toolbar-divider"></div>
-            <button onclick="deleteCurrentNote()" title="Supprimer">🗑️</button>
-            <button class="save-btn" onclick="saveAndClose()"> Enregistrer</button>
+            <button onclick="formatText('bold')" title="Gras (Ctrl+B)"><strong>B</strong></button>
+            <button onclick="formatText('italic')" title="Italique (Ctrl+I)"><em>I</em></button>
+            <div class="toolbar-divider"></div>
+            <button onclick="insertList()" title="Liste à puces (Ctrl+L)">Liste</button>
+            <button onclick="insertBlockquote()" title="Citation (Ctrl+Q)">Citation</button>
+            <div class="toolbar-divider"></div>
+            <button onclick="deleteCurrentNote()" title="Supprimer">Supprimer</button>
+            <button class="save-btn" onclick="saveAndClose()">Enregistrer</button>
         </div>
         <div id="note-content" class="note-content-editor" contenteditable="true" data-placeholder="Commencez à écrire..."></div>
+        <div class="editor-footer"><span id="word-count"></span></div>
     </div>
 
     <!-- Add Note Button -->
@@ -475,25 +555,211 @@
         </div>
     </div>
 
+    <!-- Sync Settings Modal -->
+    <div class="modal-overlay" id="sync-modal">
+        <div class="modal">
+            <h2>GitHub Gist</h2>
+            <p style="font-size:14px; color:#666666; margin-bottom:20px; line-height:1.6;">
+                Tes notes seront sauvegardées dans un Gist privé sur ton compte GitHub.
+                Crée un <strong>Personal Access Token</strong> avec la permission <strong>gist</strong> sur github.com/settings/tokens.
+            </p>
+            <label style="font-size:13px; font-weight:600; display:block; margin-bottom:6px;">Token GitHub</label>
+            <input type="password" id="github-token-input" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+            <label style="font-size:13px; font-weight:600; display:block; margin-bottom:6px;">
+                Gist ID existant
+                <span style="font-weight:400; color:#999999;"> — laisser vide pour en créer un nouveau</span>
+            </label>
+            <input type="text" id="gist-id-input" placeholder="Optionnel — pour restaurer depuis un gist existant">
+            <p id="sync-message" style="font-size:13px; color:#666666; min-height:18px; margin-bottom:16px;"></p>
+            <div class="modal-buttons">
+                <button id="disconnect-btn" onclick="disconnectGithub()" style="display:none; color:#CC0000; border-color:#CC0000;">Déconnecter</button>
+                <button onclick="closeSyncModal()">Annuler</button>
+                <button class="primary" onclick="connectGithub()">Connecter</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast -->
     <div class="toast" id="toast"></div>
 
     <script>
         let notes = [];
         let currentNoteId = null;
+        let autoSaveTimer = null;
+        let pendingGistSync = false;
 
-        // Load notes from localStorage
-        function loadNotes() {
-            const savedNotes = localStorage.getItem('write-notes');
-            if (savedNotes) {
-                notes = JSON.parse(savedNotes);
-            }
-            renderNotesList();
+        // ── GitHub Gist sync ────────────────────────────────────────
+        const GIST_FILE = 'write-notes.json';
+
+        function getSyncConfig() {
+            return {
+                token: localStorage.getItem('github-token'),
+                gistId: localStorage.getItem('gist-id')
+            };
         }
 
-        // Save notes to localStorage
-        function saveNotes() {
+        function setSyncStatus(state) {
+            const btn = document.getElementById('header-sync-btn');
+            if (!btn) return;
+            btn.className = 'header-sync-btn' + (state === 'synced' ? ' synced' : state === 'error' ? ' error' : '');
+            btn.textContent = state === 'syncing' ? 'sync...' : state === 'synced' ? '✓ GitHub' : state === 'error' ? '✗ GitHub' : 'GitHub';
+        }
+
+        async function pushToGist() {
+            const { token, gistId } = getSyncConfig();
+            if (!token) return;
+            setSyncStatus('syncing');
+            try {
+                const url = gistId
+                    ? `https://api.github.com/gists/${gistId}`
+                    : 'https://api.github.com/gists';
+                const res = await fetch(url, {
+                    method: gistId ? 'PATCH' : 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json',
+                        'X-GitHub-Api-Version': '2022-11-28'
+                    },
+                    body: JSON.stringify({
+                        description: 'Write — notes',
+                        public: false,
+                        files: { [GIST_FILE]: { content: JSON.stringify(notes, null, 2) } }
+                    })
+                });
+                if (res.status === 403) throw new Error('403 — token invalide ou permission "gist" manquante');
+                if (res.status === 401) throw new Error('401 — token expiré ou incorrect');
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (!gistId) localStorage.setItem('gist-id', data.id);
+                setSyncStatus('synced');
+            } catch (err) {
+                setSyncStatus('error');
+                showToast('Sync GitHub : ' + err.message);
+            }
+        }
+
+        async function pullFromGist() {
+            const { token, gistId } = getSyncConfig();
+            if (!token || !gistId) return null;
+            try {
+                const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'X-GitHub-Api-Version': '2022-11-28'
+                    }
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                const file = data.files[GIST_FILE];
+                return file ? JSON.parse(file.content) : null;
+            } catch {
+                return null;
+            }
+        }
+
+        // Sync modal
+        function openSyncModal() {
+            const { token, gistId } = getSyncConfig();
+            document.getElementById('github-token-input').value = token || '';
+            document.getElementById('gist-id-input').value = gistId || '';
+            document.getElementById('sync-message').textContent = token
+                ? `Connecté${gistId ? ' · Gist : ' + gistId : ''}` : '';
+            document.getElementById('disconnect-btn').style.display = token ? 'block' : 'none';
+            document.getElementById('sync-modal').classList.add('active');
+        }
+
+        function closeSyncModal() {
+            document.getElementById('sync-modal').classList.remove('active');
+        }
+
+        async function connectGithub() {
+            const token = document.getElementById('github-token-input').value.trim();
+            const gistId = document.getElementById('gist-id-input').value.trim();
+            const msg = document.getElementById('sync-message');
+
+            if (!token) { msg.textContent = 'Entre un token valide.'; return; }
+
+            msg.textContent = 'Vérification du token...';
+
+            try {
+                const userRes = await fetch('https://api.github.com/user', {
+                    headers: { 'Authorization': `Bearer ${token}`, 'X-GitHub-Api-Version': '2022-11-28' }
+                });
+                if (userRes.status === 401) throw new Error('Token invalide ou expiré');
+                if (!userRes.ok) throw new Error(`Erreur ${userRes.status} — vérifie ton token`);
+                const user = await userRes.json();
+
+                localStorage.setItem('github-token', token);
+                if (gistId) localStorage.setItem('gist-id', gistId);
+                else localStorage.removeItem('gist-id');
+
+                msg.textContent = `Connecté : ${user.login}. Synchronisation...`;
+
+                if (gistId) {
+                    const remote = await pullFromGist();
+                    if (remote) {
+                        notes = remote;
+                        saveNotesLocal();
+                        renderNotesList();
+                        msg.textContent = `${notes.length} note(s) restaurée(s) depuis le Gist.`;
+                    } else {
+                        msg.textContent = 'Gist introuvable. Envoi des notes locales...';
+                        await pushToGist();
+                    }
+                } else {
+                    await pushToGist();
+                    const newId = localStorage.getItem('gist-id');
+                    msg.textContent = `Gist créé (${newId}). Notes sauvegardées !`;
+                }
+                setSyncStatus('synced');
+                document.getElementById('disconnect-btn').style.display = 'block';
+            } catch (err) {
+                msg.textContent = `Erreur : ${err.message}`;
+                setSyncStatus('error');
+            }
+        }
+
+        function disconnectGithub() {
+            localStorage.removeItem('github-token');
+            localStorage.removeItem('gist-id');
+            setSyncStatus('none');
+            closeSyncModal();
+            showToast('Déconnecté de GitHub');
+        }
+        // ────────────────────────────────────────────────────────────
+
+        // Load notes from localStorage, then merge with gist in background
+        async function loadNotes() {
+            const saved = localStorage.getItem('write-notes');
+            if (saved) notes = JSON.parse(saved);
+            renderNotesList();
+            setSyncStatus(getSyncConfig().token ? 'synced' : 'none');
+
+            if (getSyncConfig().token) {
+                const remote = await pullFromGist();
+                if (remote && remote.length > 0) {
+                    const map = new Map(notes.map(n => [n.id, n]));
+                    for (const r of remote) {
+                        const local = map.get(r.id);
+                        if (!local || r.timestamp > local.timestamp) map.set(r.id, r);
+                    }
+                    notes = Array.from(map.values());
+                    saveNotesLocal();
+                    renderNotesList();
+                    setSyncStatus('synced');
+                }
+            }
+        }
+
+        // Save to localStorage only (used internally)
+        function saveNotesLocal() {
             localStorage.setItem('write-notes', JSON.stringify(notes));
+        }
+
+        // Save notes to localStorage + push to gist
+        function saveNotes() {
+            saveNotesLocal();
+            if (getSyncConfig().token) pushToGist();
         }
 
         // Render notes list
@@ -526,8 +792,8 @@
                 return `
                     <div class="note-card" onclick="openNote('${note.id}')">
                         <button class="note-card-delete" onclick="event.stopPropagation(); deleteNote('${note.id}')">🗑️</button>
-                        <div class="note-card-title">${note.title}</div>
-                        <div class="note-card-preview">${preview}${preview.length >= 150 ? '...' : ''}</div>
+                        <div class="note-card-title">${escapeHTML(note.title)}</div>
+                        <div class="note-card-preview">${escapeHTML(preview)}${preview.length >= 150 ? '...' : ''}</div>
                         <div class="note-card-date">${date}</div>
                     </div>
                 `;
@@ -539,6 +805,13 @@
             const tmp = document.createElement('div');
             tmp.innerHTML = html;
             return tmp.textContent || tmp.innerText || '';
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.appendChild(document.createTextNode(str));
+            return div.innerHTML;
         }
 
         // Show new note modal
@@ -583,15 +856,30 @@
 
             currentNoteId = noteId;
             document.getElementById('note-title').value = note.title;
-            document.getElementById('note-content').innerHTML = note.content;
+            document.getElementById('note-content').innerHTML = note.content || '<p><br></p>';
+            document.execCommand('defaultParagraphSeparator', false, 'p');
 
             document.getElementById('notes-list-view').classList.add('hidden');
             document.getElementById('editor-view').classList.add('active');
             document.getElementById('add-note-btn').style.display = 'none';
+            updateWordCount();
         }
 
-        // Close editor
+        // Persist current note fields to the notes array
+        function flushCurrentNote() {
+            if (!currentNoteId) return;
+            const note = notes.find(n => n.id === currentNoteId);
+            if (!note) return;
+            const title = document.getElementById('note-title').value.trim();
+            if (title) note.title = title;
+            note.content = document.getElementById('note-content').innerHTML;
+            note.timestamp = Date.now();
+            saveNotes();
+        }
+
+        // Close editor — auto-saves before going back
         function closeEditor() {
+            flushCurrentNote();
             document.getElementById('notes-list-view').classList.remove('hidden');
             document.getElementById('editor-view').classList.remove('active');
             document.getElementById('add-note-btn').style.display = 'flex';
@@ -599,37 +887,16 @@
             renderNotesList();
         }
 
-        // Save and close
+        // Save button — saves in place without navigating away
         function saveAndClose() {
             if (!currentNoteId) return;
-
-            const note = notes.find(n => n.id === currentNoteId);
-            if (!note) return;
-
-            const content = document.getElementById('note-content').innerHTML.trim();
-            
-            if (!content) {
+            const text = document.getElementById('note-content').textContent.trim();
+            if (!text) {
                 showToast('La note est vide !');
                 return;
             }
-
-            note.content = content;
-            note.timestamp = Date.now();
-            saveNotes();
+            flushCurrentNote();
             showToast('Note enregistrée !');
-        }
-
-        // Save current note
-        function saveCurrentNote() {
-            if (!currentNoteId) return;
-
-            const note = notes.find(n => n.id === currentNoteId);
-            if (!note) return;
-
-            note.content = document.getElementById('note-content').innerHTML;
-            note.timestamp = Date.now();
-            saveNotes();
-            showToast('Note sauvegardée !');
         }
 
         // Delete note
@@ -659,6 +926,50 @@
             document.getElementById('note-content').focus();
         }
 
+        function formatBlock(tag) {
+            document.execCommand('formatBlock', false, tag);
+            document.getElementById('note-content').focus();
+        }
+
+        function insertList() {
+            document.execCommand('insertUnorderedList', false, null);
+            document.getElementById('note-content').focus();
+        }
+
+        function insertBlockquote() {
+            document.execCommand('formatBlock', false, 'blockquote');
+            document.getElementById('note-content').focus();
+        }
+
+        function updateWordCount() {
+            const text = (document.getElementById('note-content').textContent || '').trim();
+            const words = text ? text.split(/\s+/).length : 0;
+            const el = document.getElementById('word-count');
+            if (el) el.textContent = words ? `${words} mot${words > 1 ? 's' : ''}` : '';
+        }
+
+        function scheduleAutoSave() {
+            clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(() => {
+                if (!currentNoteId) return;
+                const note = notes.find(n => n.id === currentNoteId);
+                if (!note) return;
+                const title = document.getElementById('note-title').value.trim();
+                if (title) note.title = title;
+                note.content = document.getElementById('note-content').innerHTML;
+                note.timestamp = Date.now();
+                saveNotesLocal();
+                pendingGistSync = true;
+            }, 2000);
+        }
+
+        // Sync vers Gist toutes les 30s si des changements sont en attente
+        setInterval(() => {
+            if (getSyncConfig().token && pendingGistSync) {
+                pushToGist().then(() => { pendingGistSync = false; });
+            }
+        }, 30000);
+
         // Show toast
         function showToast(message) {
             const toast = document.getElementById('toast');
@@ -668,6 +979,35 @@
                 toast.classList.remove('show');
             }, 3000);
         }
+
+        // Enter in heading → new paragraph instead of another heading
+        document.getElementById('note-content').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                const sel = window.getSelection();
+                if (!sel.rangeCount) return;
+                const node = sel.getRangeAt(0).startContainer;
+                const block = node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+                const heading = block.closest('h1, h2');
+                if (heading) {
+                    e.preventDefault();
+                    const p = document.createElement('p');
+                    p.innerHTML = '<br>';
+                    heading.after(p);
+                    const range = document.createRange();
+                    range.setStart(p, 0);
+                    range.collapse(true);
+                    sel.removeAllRanges();
+                    sel.addRange(range);
+                }
+            }
+        });
+
+        document.getElementById('note-content').addEventListener('input', () => {
+            updateWordCount();
+            scheduleAutoSave();
+        });
+
+        document.getElementById('note-title').addEventListener('input', scheduleAutoSave);
 
         // Handle paste
         document.getElementById('note-content').addEventListener('paste', (e) => {
@@ -687,10 +1027,16 @@
 
         // Keyboard shortcuts
         document.addEventListener('keydown', (e) => {
-            // Enter in modal to create note
+            // Enter in new-note modal
             if (e.key === 'Enter' && document.getElementById('new-note-modal').classList.contains('active')) {
                 e.preventDefault();
                 createNewNote();
+            }
+
+            // Escape closes any open modal
+            if (e.key === 'Escape') {
+                closeSyncModal();
+                closeNewNoteModal();
             }
 
             // Ctrl+S to save
@@ -712,6 +1058,18 @@
                 } else if (e.key === 'u') {
                     e.preventDefault();
                     formatText('underline');
+                } else if (e.key === '1') {
+                    e.preventDefault();
+                    formatBlock('h1');
+                } else if (e.key === '2') {
+                    e.preventDefault();
+                    formatBlock('h2');
+                } else if (e.key === 'l') {
+                    e.preventDefault();
+                    insertList();
+                } else if (e.key === 'q') {
+                    e.preventDefault();
+                    insertBlockquote();
                 }
             }
         });
