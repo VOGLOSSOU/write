@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -m http.server 8080)",
+      "Bash(git -C /home/nathan-voglossou/write remote get-url origin)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(git push *)",
+      "Bash(git -C /home/nathan-voglossou/write add \" README.md\")",
+      "Bash(git -C /home/nathan-voglossou/write commit -m ' *)"
+    ]
+  }
+}
