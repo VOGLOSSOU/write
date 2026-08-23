@@ -509,17 +509,35 @@
             padding: 30px 20px;
         }
 
+        .book-spread {
+            display: flex;
+            align-items: stretch;
+        }
+
         .book-page-frame {
             width: 420px;
             height: 620px;
             border: 2px solid #000000;
-            overflow-y: auto;
-            overflow-x: hidden;
-            scroll-behavior: smooth;
             position: relative;
             background: #FFFFFF;
             box-shadow: 0 4px 16px rgba(0,0,0,0.12);
             flex-shrink: 0;
+        }
+
+        .book-page-frame.is-live {
+            overflow-y: auto;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        .book-page-frame.is-mirror {
+            overflow: hidden;
+        }
+
+        .book-spine {
+            width: 14px;
+            flex-shrink: 0;
+            background: linear-gradient(to right, rgba(0,0,0,0.18), rgba(0,0,0,0.02) 45%, rgba(0,0,0,0.02) 55%, rgba(0,0,0,0.18));
         }
 
         .book-page-content {
@@ -633,6 +651,12 @@
                 height: 32px;
             }
 
+            /* A two-page spread doesn't fit on a small screen — show only the live page */
+            .book-spine,
+            .book-page-frame.is-mirror {
+                display: none;
+            }
+
             .book-page-content {
                 padding: 28px 20px;
                 font-size: 15px;
@@ -707,8 +731,14 @@
         </div>
         <div class="book-stage">
             <button class="page-nav" id="book-prev-btn" onclick="goToPrevBookPage()">‹</button>
-            <div class="book-page-frame" id="book-page-frame">
-                <div id="book-page-content" class="book-page-content" contenteditable="true" data-placeholder="Commencez votre histoire..."></div>
+            <div class="book-spread">
+                <div class="book-page-frame is-mirror" id="book-page-frame-left">
+                    <div id="book-page-mirror" class="book-page-content" contenteditable="false"></div>
+                </div>
+                <div class="book-spine"></div>
+                <div class="book-page-frame is-live" id="book-page-frame">
+                    <div id="book-page-content" class="book-page-content" contenteditable="true" data-placeholder="Commencez votre histoire..."></div>
+                </div>
             </div>
             <button class="page-nav" id="book-next-btn" onclick="goToNextBookPage()">›</button>
         </div>
@@ -1356,12 +1386,10 @@
 
             // Layout needs real dimensions, only available once the view is visible
             requestAnimationFrame(() => {
-                layoutBookPage();
-                updateBookWordCount();
                 const frame = document.getElementById('book-page-frame');
                 frame.scrollTop = Math.max(0, book.lastPageIndex || 0) * getBookPageHeight();
-                updateBookPageCount();
-                renderBookPageIndicator();
+                layoutBookPage();
+                updateBookWordCount();
             });
         }
 
@@ -1427,12 +1455,34 @@
 
         function layoutBookPage() {
             const content = document.getElementById('book-page-content');
+            const mirror = document.getElementById('book-page-mirror');
             const pageHeight = getBookPageHeight();
-            content.style.backgroundImage =
-                `repeating-linear-gradient(to bottom, #FFFFFF 0, #FFFFFF ${pageHeight - 10}px, #E8E8E8 ${pageHeight - 10}px, #E8E8E8 ${pageHeight}px)`;
+            const bg = `repeating-linear-gradient(to bottom, #FFFFFF 0, #FFFFFF ${pageHeight - 10}px, #E8E8E8 ${pageHeight - 10}px, #E8E8E8 ${pageHeight}px)`;
+            content.style.backgroundImage = bg;
             content.style.backgroundSize = `100% ${pageHeight}px`;
+            if (mirror) {
+                mirror.style.backgroundImage = bg;
+                mirror.style.backgroundSize = `100% ${pageHeight}px`;
+            }
             updateBookPageCount();
             renderBookPageIndicator();
+            syncBookMirror();
+        }
+
+        // Left page of the spread: a read-only mirror of the page right before
+        // the one currently being written, so the editor looks like an open book.
+        function syncBookMirror() {
+            const mirrorFrame = document.getElementById('book-page-frame-left');
+            const mirror = document.getElementById('book-page-mirror');
+            if (!mirrorFrame || !mirror) return;
+            const leftIndex = currentBookPageIndex - 1;
+            if (leftIndex < 0) {
+                mirror.innerHTML = '';
+                mirrorFrame.scrollTop = 0;
+                return;
+            }
+            mirror.innerHTML = document.getElementById('book-page-content').innerHTML;
+            mirrorFrame.scrollTop = leftIndex * getBookPageHeight();
         }
 
         function updateBookPageCount() {
@@ -1445,7 +1495,12 @@
 
         function renderBookPageIndicator() {
             const indicator = document.getElementById('book-page-indicator');
-            if (indicator) indicator.textContent = `Page ${currentBookPageIndex + 1} / ${currentBookTotalPages}`;
+            if (indicator) {
+                const leftIndex = currentBookPageIndex - 1;
+                indicator.textContent = leftIndex >= 0
+                    ? `Pages ${leftIndex + 1}–${currentBookPageIndex + 1} / ${currentBookTotalPages}`
+                    : `Page ${currentBookPageIndex + 1} / ${currentBookTotalPages}`;
+            }
             const prevBtn = document.getElementById('book-prev-btn');
             const nextBtn = document.getElementById('book-next-btn');
             if (prevBtn) prevBtn.disabled = currentBookPageIndex <= 0;
@@ -1494,6 +1549,7 @@
             updateBookWordCount();
             updateBookPageCount();
             renderBookPageIndicator();
+            syncBookMirror();
             scheduleBookAutoSave();
         });
 
@@ -1502,6 +1558,7 @@
         document.getElementById('book-page-frame').addEventListener('scroll', () => {
             updateBookPageCount();
             renderBookPageIndicator();
+            syncBookMirror();
         });
 
         document.getElementById('book-page-content').addEventListener('paste', (e) => {
