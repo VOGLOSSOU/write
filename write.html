@@ -464,6 +464,123 @@
             opacity: 1;
         }
 
+        /* Mode tabs (Notes / Livres) */
+        .mode-tabs {
+            display: flex;
+            justify-content: center;
+            border-bottom: 2px solid #000000;
+            background: #FAFAFA;
+        }
+
+        .mode-tabs.hidden {
+            display: none;
+        }
+
+        .mode-tab {
+            flex: 1;
+            max-width: 200px;
+            padding: 12px;
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            color: #999999;
+            cursor: pointer;
+        }
+
+        .mode-tab:hover {
+            color: #000000;
+        }
+
+        .mode-tab.active {
+            color: #000000;
+            border-bottom-color: #000000;
+        }
+
+        /* Book editor */
+        .book-stage {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            padding: 30px 20px;
+        }
+
+        .book-page-frame {
+            width: 420px;
+            height: 620px;
+            border: 2px solid #000000;
+            overflow-y: auto;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            position: relative;
+            background: #FFFFFF;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+            flex-shrink: 0;
+        }
+
+        .book-page-content {
+            min-height: 100%;
+            padding: 48px 40px;
+            font-size: 16px;
+            line-height: 1.8;
+            outline: none;
+            box-sizing: border-box;
+            background-repeat: repeat-y;
+            background-position: top;
+        }
+
+        .book-page-content:empty:before {
+            content: attr(data-placeholder);
+            color: #AAAAAA;
+        }
+
+        .book-page-content p { margin-bottom: 1em; }
+
+        .book-page-content h1 {
+            font-size: 1.6em;
+            font-weight: 700;
+            line-height: 1.3;
+            margin: 0 0 0.6em;
+        }
+
+        .page-nav {
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            background: transparent;
+            border: 2px solid #000000;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .page-nav:hover {
+            background: #000000;
+            color: #FFFFFF;
+        }
+
+        .page-nav:disabled {
+            opacity: 0.25;
+            cursor: default;
+        }
+
+        .page-nav:disabled:hover {
+            background: transparent;
+            color: #000000;
+        }
+
+        .book-editor-footer {
+            text-align: center;
+            font-size: 13px;
+            color: #666666;
+            padding-bottom: 24px;
+        }
+
         /* Responsive */
         @media (max-width: 768px) {
             .header h1 {
@@ -500,6 +617,26 @@
                 font-size: 16px;
                 padding: 4px;
             }
+
+            .book-page-frame {
+                width: calc(100vw - 120px);
+                height: 65vh;
+            }
+
+            .book-stage {
+                gap: 8px;
+                padding: 16px 8px;
+            }
+
+            .page-nav {
+                width: 32px;
+                height: 32px;
+            }
+
+            .book-page-content {
+                padding: 28px 20px;
+                font-size: 15px;
+            }
         }
     </style>
 </head>
@@ -510,10 +647,23 @@
         <button class="header-sync-btn" id="header-sync-btn" onclick="openSyncModal()">GitHub</button>
     </div>
 
+    <!-- Mode tabs -->
+    <div class="mode-tabs" id="mode-tabs">
+        <button class="mode-tab active" data-mode="notes" onclick="switchMode('notes')">Notes</button>
+        <button class="mode-tab" data-mode="books" onclick="switchMode('books')">Livres</button>
+    </div>
+
     <!-- Notes List View -->
     <div class="notes-list-view" id="notes-list-view">
         <div class="container">
             <div id="notes-container"></div>
+        </div>
+    </div>
+
+    <!-- Books List View -->
+    <div class="notes-list-view hidden" id="books-list-view">
+        <div class="container">
+            <div id="books-container"></div>
         </div>
     </div>
 
@@ -540,8 +690,36 @@
         <div class="editor-footer"><span id="word-count"></span></div>
     </div>
 
+    <!-- Book Editor View -->
+    <div class="editor-view" id="book-editor-view">
+        <div class="editor-header">
+            <button class="back-btn" onclick="closeBookEditor()">← Retour</button>
+            <span id="book-title-display" style="font-weight:600; font-size:15px;"></span>
+            <button class="save-btn" onclick="saveAndCloseBook()">Enregistrer</button>
+        </div>
+        <div class="editor-toolbar">
+            <button onclick="formatBookText('bold')" title="Gras (Ctrl+B)"><strong>B</strong></button>
+            <button onclick="formatBookText('italic')" title="Italique (Ctrl+I)"><em>I</em></button>
+            <div class="toolbar-divider"></div>
+            <button onclick="formatBookBlock('h1')" title="Nouveau chapitre (Ctrl+1)">Chapitre</button>
+            <div class="toolbar-divider"></div>
+            <button onclick="deleteCurrentBook()" title="Supprimer">Supprimer</button>
+        </div>
+        <div class="book-stage">
+            <button class="page-nav" id="book-prev-btn" onclick="goToPrevBookPage()">‹</button>
+            <div class="book-page-frame" id="book-page-frame">
+                <div id="book-page-content" class="book-page-content" contenteditable="true" data-placeholder="Commencez votre histoire..."></div>
+            </div>
+            <button class="page-nav" id="book-next-btn" onclick="goToNextBookPage()">›</button>
+        </div>
+        <div class="book-editor-footer">
+            <span id="book-page-indicator"></span> · <span id="book-word-count"></span>
+        </div>
+    </div>
+
     <!-- Add Note Button -->
     <button class="add-note-btn" id="add-note-btn" onclick="showNewNoteModal()">+</button>
+    <button class="add-note-btn" id="add-book-btn" onclick="showNewBookModal()" style="display:none;">+</button>
 
     <!-- New Note Modal -->
     <div class="modal-overlay" id="new-note-modal">
@@ -551,6 +729,18 @@
             <div class="modal-buttons">
                 <button onclick="closeNewNoteModal()">Annuler</button>
                 <button class="primary" onclick="createNewNote()">Créer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Book Modal -->
+    <div class="modal-overlay" id="new-book-modal">
+        <div class="modal">
+            <h2>Nouveau livre</h2>
+            <input type="text" id="new-book-title" placeholder="Titre du livre" autofocus>
+            <div class="modal-buttons">
+                <button onclick="closeNewBookModal()">Annuler</button>
+                <button class="primary" onclick="createNewBook()">Créer</button>
             </div>
         </div>
     </div>
@@ -584,9 +774,17 @@
 
     <script>
         let notes = [];
+        let books = [];
         let currentNoteId = null;
+        let currentMode = 'notes';
         let autoSaveTimer = null;
+        let bookAutoSaveTimer = null;
         let pendingGistSync = false;
+
+        // ── Book editor state ──
+        let currentBookId = null;
+        let currentBookPageIndex = 0;
+        let currentBookTotalPages = 1;
 
         // ── GitHub Gist sync ────────────────────────────────────────
         const GIST_FILE = 'write-notes.json';
@@ -623,7 +821,7 @@
                     body: JSON.stringify({
                         description: 'Write — notes',
                         public: false,
-                        files: { [GIST_FILE]: { content: JSON.stringify(notes, null, 2) } }
+                        files: { [GIST_FILE]: { content: JSON.stringify({ notes, books }, null, 2) } }
                     })
                 });
                 if (res.status === 403) throw new Error('403 — token invalide ou permission "gist" manquante');
@@ -651,7 +849,11 @@
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
                 const file = data.files[GIST_FILE];
-                return file ? JSON.parse(file.content) : null;
+                if (!file) return null;
+                const parsed = JSON.parse(file.content);
+                // Ancien format : un tableau brut de notes (avant l'ajout du mode Livres)
+                if (Array.isArray(parsed)) return { notes: parsed, books: [] };
+                return { notes: parsed.notes || [], books: parsed.books || [] };
             } catch {
                 return null;
             }
@@ -698,10 +900,13 @@
                 if (gistId) {
                     const remote = await pullFromGist();
                     if (remote) {
-                        notes = remote;
+                        notes = remote.notes;
+                        books = remote.books;
                         saveNotesLocal();
+                        saveBooksLocal();
                         renderNotesList();
-                        msg.textContent = `${notes.length} note(s) restaurée(s) depuis le Gist.`;
+                        if (currentMode === 'books') renderBooksList();
+                        msg.textContent = `${notes.length} note(s) et ${books.length} livre(s) restauré(s) depuis le Gist.`;
                     } else {
                         msg.textContent = 'Gist introuvable. Envoi des notes locales...';
                         await pushToGist();
@@ -728,24 +933,34 @@
         }
         // ────────────────────────────────────────────────────────────
 
-        // Load notes from localStorage, then merge with gist in background
+        // Merge a remote list into a local list, keeping the most recently modified version of each item
+        function mergeById(local, remote) {
+            const map = new Map(local.map(item => [item.id, item]));
+            for (const r of remote) {
+                const l = map.get(r.id);
+                if (!l || r.timestamp > l.timestamp) map.set(r.id, r);
+            }
+            return Array.from(map.values());
+        }
+
+        // Load notes + books from localStorage, then merge with gist in background
         async function loadNotes() {
-            const saved = localStorage.getItem('write-notes');
-            if (saved) notes = JSON.parse(saved);
+            const savedNotes = localStorage.getItem('write-notes');
+            if (savedNotes) notes = JSON.parse(savedNotes);
+            const savedBooks = localStorage.getItem('write-books');
+            if (savedBooks) books = JSON.parse(savedBooks);
             renderNotesList();
             setSyncStatus(getSyncConfig().token ? 'synced' : 'none');
 
             if (getSyncConfig().token) {
                 const remote = await pullFromGist();
-                if (remote && remote.length > 0) {
-                    const map = new Map(notes.map(n => [n.id, n]));
-                    for (const r of remote) {
-                        const local = map.get(r.id);
-                        if (!local || r.timestamp > local.timestamp) map.set(r.id, r);
-                    }
-                    notes = Array.from(map.values());
+                if (remote) {
+                    notes = mergeById(notes, remote.notes);
+                    books = mergeById(books, remote.books);
                     saveNotesLocal();
+                    saveBooksLocal();
                     renderNotesList();
+                    if (currentMode === 'books') renderBooksList();
                     setSyncStatus('synced');
                 }
             }
@@ -760,6 +975,28 @@
         function saveNotes() {
             saveNotesLocal();
             if (getSyncConfig().token) pushToGist();
+        }
+
+        // Save to localStorage only (used internally)
+        function saveBooksLocal() {
+            localStorage.setItem('write-books', JSON.stringify(books));
+        }
+
+        // Save books to localStorage + push to gist
+        function saveBooks() {
+            saveBooksLocal();
+            if (getSyncConfig().token) pushToGist();
+        }
+
+        // Switch between the Notes list and the Books list
+        function switchMode(mode) {
+            currentMode = mode;
+            document.getElementById('notes-list-view').classList.toggle('hidden', mode !== 'notes');
+            document.getElementById('books-list-view').classList.toggle('hidden', mode !== 'books');
+            document.getElementById('add-note-btn').style.display = mode === 'notes' ? 'flex' : 'none';
+            document.getElementById('add-book-btn').style.display = mode === 'books' ? 'flex' : 'none';
+            document.querySelectorAll('.mode-tab').forEach(t => t.classList.toggle('active', t.dataset.mode === mode));
+            if (mode === 'books') renderBooksList();
         }
 
         // Render notes list
@@ -862,6 +1099,7 @@
             document.getElementById('notes-list-view').classList.add('hidden');
             document.getElementById('editor-view').classList.add('active');
             document.getElementById('add-note-btn').style.display = 'none';
+            document.getElementById('mode-tabs').classList.add('hidden');
             updateWordCount();
         }
 
@@ -883,6 +1121,7 @@
             document.getElementById('notes-list-view').classList.remove('hidden');
             document.getElementById('editor-view').classList.remove('active');
             document.getElementById('add-note-btn').style.display = 'flex';
+            document.getElementById('mode-tabs').classList.remove('hidden');
             currentNoteId = null;
             renderNotesList();
         }
@@ -1025,6 +1264,269 @@
             selection.addRange(range);
         });
 
+        // ── Books (paginated writing mode) ─────────────────────────────
+
+        // Render books list
+        function renderBooksList() {
+            const container = document.getElementById('books-container');
+
+            if (books.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <h2>Aucun livre</h2>
+                        <p>Commencez à écrire en cliquant sur le bouton +</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const sortedBooks = [...books].sort((a, b) => b.timestamp - a.timestamp);
+
+            container.innerHTML = sortedBooks.map(book => {
+                const pages = book.pageCount || 1;
+                const date = new Date(book.timestamp).toLocaleDateString('fr-FR', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                return `
+                    <div class="note-card" onclick="openBook('${book.id}')">
+                        <button class="note-card-delete" onclick="event.stopPropagation(); deleteBook('${book.id}')">🗑️</button>
+                        <div class="note-card-title">${escapeHTML(book.title)}</div>
+                        <div class="note-card-preview">${pages} page${pages > 1 ? 's' : ''}</div>
+                        <div class="note-card-date">${date}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // New book modal
+        function showNewBookModal() {
+            document.getElementById('new-book-modal').classList.add('active');
+            document.getElementById('new-book-title').value = '';
+            document.getElementById('new-book-title').focus();
+        }
+
+        function closeNewBookModal() {
+            document.getElementById('new-book-modal').classList.remove('active');
+        }
+
+        function createNewBook() {
+            const title = document.getElementById('new-book-title').value.trim();
+
+            if (!title) {
+                showToast('Veuillez entrer un titre');
+                return;
+            }
+
+            const newBook = {
+                id: Date.now().toString(),
+                title: title,
+                content: '',
+                pageCount: 1,
+                lastPageIndex: 0,
+                timestamp: Date.now()
+            };
+
+            books.push(newBook);
+            saveBooks();
+            closeNewBookModal();
+            openBook(newBook.id);
+            showToast('Livre créé !');
+        }
+
+        // Open book in the paginated editor
+        function openBook(bookId) {
+            const book = books.find(b => b.id === bookId);
+            if (!book) return;
+
+            currentBookId = bookId;
+            document.getElementById('book-title-display').textContent = book.title;
+            const content = document.getElementById('book-page-content');
+            content.innerHTML = book.content || '<p><br></p>';
+            document.execCommand('defaultParagraphSeparator', false, 'p');
+
+            document.getElementById('books-list-view').classList.add('hidden');
+            document.getElementById('book-editor-view').classList.add('active');
+            document.getElementById('add-book-btn').style.display = 'none';
+            document.getElementById('mode-tabs').classList.add('hidden');
+
+            // Layout needs real dimensions, only available once the view is visible
+            requestAnimationFrame(() => {
+                layoutBookPage();
+                updateBookWordCount();
+                const frame = document.getElementById('book-page-frame');
+                frame.scrollTop = Math.max(0, book.lastPageIndex || 0) * getBookPageHeight();
+                updateBookPageCount();
+                renderBookPageIndicator();
+            });
+        }
+
+        // Persist the current book's content to the books array
+        function flushCurrentBook() {
+            if (!currentBookId) return;
+            const book = books.find(b => b.id === currentBookId);
+            if (!book) return;
+            book.content = document.getElementById('book-page-content').innerHTML;
+            book.pageCount = currentBookTotalPages;
+            book.lastPageIndex = currentBookPageIndex;
+            book.timestamp = Date.now();
+            saveBooks();
+        }
+
+        // Close the book editor — auto-saves before going back
+        function closeBookEditor() {
+            flushCurrentBook();
+            document.getElementById('books-list-view').classList.remove('hidden');
+            document.getElementById('book-editor-view').classList.remove('active');
+            document.getElementById('add-book-btn').style.display = 'flex';
+            document.getElementById('mode-tabs').classList.remove('hidden');
+            currentBookId = null;
+            renderBooksList();
+        }
+
+        // Save button — saves in place without navigating away
+        function saveAndCloseBook() {
+            if (!currentBookId) return;
+            flushCurrentBook();
+            showToast('Livre enregistré !');
+        }
+
+        function deleteBook(bookId) {
+            if (!confirm('Êtes-vous sûr de vouloir supprimer ce livre ?')) return;
+            books = books.filter(b => b.id !== bookId);
+            saveBooks();
+            renderBooksList();
+            showToast('Livre supprimé');
+        }
+
+        function deleteCurrentBook() {
+            if (!currentBookId) return;
+            if (!confirm('Êtes-vous sûr de vouloir supprimer ce livre ?')) return;
+            books = books.filter(b => b.id !== currentBookId);
+            saveBooks();
+            showToast('Livre supprimé');
+            closeBookEditor();
+        }
+
+        // ── Pagination engine ───────────────────────────────────────────
+        // Pages are a visual measure over one continuous, normally-flowing
+        // contenteditable (no CSS columns — Chrome does not reliably clip
+        // multi-column overflow, so a single scrollable flow is used instead).
+        // A repeating background draws a hairline every page-height, and
+        // "turning a page" just scrolls the frame by one page height. Typing
+        // past the bottom auto-scrolls natively, so the next page "opens"
+        // on its own as you write.
+
+        function getBookPageHeight() {
+            return document.getElementById('book-page-frame').clientHeight;
+        }
+
+        function layoutBookPage() {
+            const content = document.getElementById('book-page-content');
+            const pageHeight = getBookPageHeight();
+            content.style.backgroundImage =
+                `repeating-linear-gradient(to bottom, #FFFFFF 0, #FFFFFF ${pageHeight - 10}px, #E8E8E8 ${pageHeight - 10}px, #E8E8E8 ${pageHeight}px)`;
+            content.style.backgroundSize = `100% ${pageHeight}px`;
+            updateBookPageCount();
+            renderBookPageIndicator();
+        }
+
+        function updateBookPageCount() {
+            const content = document.getElementById('book-page-content');
+            const frame = document.getElementById('book-page-frame');
+            const pageHeight = getBookPageHeight();
+            currentBookTotalPages = Math.max(1, Math.ceil(content.scrollHeight / pageHeight));
+            currentBookPageIndex = Math.min(currentBookTotalPages - 1, Math.round(frame.scrollTop / pageHeight));
+        }
+
+        function renderBookPageIndicator() {
+            const indicator = document.getElementById('book-page-indicator');
+            if (indicator) indicator.textContent = `Page ${currentBookPageIndex + 1} / ${currentBookTotalPages}`;
+            const prevBtn = document.getElementById('book-prev-btn');
+            const nextBtn = document.getElementById('book-next-btn');
+            if (prevBtn) prevBtn.disabled = currentBookPageIndex <= 0;
+            if (nextBtn) nextBtn.disabled = currentBookPageIndex >= currentBookTotalPages - 1;
+        }
+
+        function goToPrevBookPage() {
+            if (currentBookPageIndex <= 0) return;
+            const frame = document.getElementById('book-page-frame');
+            frame.scrollTo({ top: (currentBookPageIndex - 1) * getBookPageHeight(), behavior: 'smooth' });
+        }
+
+        function goToNextBookPage() {
+            if (currentBookPageIndex >= currentBookTotalPages - 1) return;
+            const frame = document.getElementById('book-page-frame');
+            frame.scrollTo({ top: (currentBookPageIndex + 1) * getBookPageHeight(), behavior: 'smooth' });
+        }
+
+        function updateBookWordCount() {
+            const text = (document.getElementById('book-page-content').textContent || '').trim();
+            const words = text ? text.split(/\s+/).length : 0;
+            const el = document.getElementById('book-word-count');
+            if (el) el.textContent = words ? `${words} mot${words > 1 ? 's' : ''}` : '';
+        }
+
+        function scheduleBookAutoSave() {
+            clearTimeout(bookAutoSaveTimer);
+            bookAutoSaveTimer = setTimeout(() => {
+                if (!currentBookId) return;
+                flushCurrentBook();
+                pendingGistSync = true;
+            }, 2000);
+        }
+
+        function formatBookText(command) {
+            document.execCommand(command, false, null);
+            document.getElementById('book-page-content').focus();
+        }
+
+        function formatBookBlock(tag) {
+            document.execCommand('formatBlock', false, tag);
+            document.getElementById('book-page-content').focus();
+        }
+
+        document.getElementById('book-page-content').addEventListener('input', () => {
+            updateBookWordCount();
+            updateBookPageCount();
+            renderBookPageIndicator();
+            scheduleBookAutoSave();
+        });
+
+        // The frame's native scroll (from typing past the bottom, or the
+        // prev/next buttons) is the single source of truth for the current page.
+        document.getElementById('book-page-frame').addEventListener('scroll', () => {
+            updateBookPageCount();
+            renderBookPageIndicator();
+        });
+
+        document.getElementById('book-page-content').addEventListener('paste', (e) => {
+            e.preventDefault();
+            const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+            const selection = window.getSelection();
+            if (!selection.rangeCount) return;
+            const range = selection.getRangeAt(0);
+            range.deleteContents();
+            const textNode = document.createTextNode(text);
+            range.insertNode(textNode);
+            range.setStartAfter(textNode);
+            range.setEndAfter(textNode);
+            selection.removeAllRanges();
+            selection.addRange(range);
+        });
+
+        let bookResizeTimer = null;
+        window.addEventListener('resize', () => {
+            if (!currentBookId) return;
+            clearTimeout(bookResizeTimer);
+            bookResizeTimer = setTimeout(() => layoutBookPage(), 150);
+        });
+        // ────────────────────────────────────────────────────────────
+
         // Keyboard shortcuts
         document.addEventListener('keydown', (e) => {
             // Enter in new-note modal
@@ -1033,10 +1535,17 @@
                 createNewNote();
             }
 
+            // Enter in new-book modal
+            if (e.key === 'Enter' && document.getElementById('new-book-modal').classList.contains('active')) {
+                e.preventDefault();
+                createNewBook();
+            }
+
             // Escape closes any open modal
             if (e.key === 'Escape') {
                 closeSyncModal();
                 closeNewNoteModal();
+                closeNewBookModal();
             }
 
             // Ctrl+S to save
@@ -1044,10 +1553,26 @@
                 e.preventDefault();
                 if (currentNoteId) {
                     saveAndClose();
+                } else if (currentBookId) {
+                    saveAndCloseBook();
                 }
             }
 
-            // Formatting shortcuts
+            // Formatting shortcuts (book editor)
+            if ((e.ctrlKey || e.metaKey) && currentBookId) {
+                if (e.key === 'b') {
+                    e.preventDefault();
+                    formatBookText('bold');
+                } else if (e.key === 'i') {
+                    e.preventDefault();
+                    formatBookText('italic');
+                } else if (e.key === '1') {
+                    e.preventDefault();
+                    formatBookBlock('h1');
+                }
+            }
+
+            // Formatting shortcuts (note editor)
             if ((e.ctrlKey || e.metaKey) && currentNoteId) {
                 if (e.key === 'b') {
                     e.preventDefault();
