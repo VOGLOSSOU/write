@@ -1,4 +1,4 @@
-const CACHE_NAME = 'write-v1.0.0';
+const CACHE_NAME = 'write-v1.1.0';
 const urlsToCache = [
   './write.html',
   './manifest.json',
@@ -26,22 +26,24 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// Network first, cache as offline fallback: new versions of the app reach
+// users as soon as they are online, and the app still opens without network.
+// Requests to other origins (the GitHub API) are left untouched.
 self.addEventListener('fetch', (event) => {
-  event.respondWith(
-    caches.match(event.request).then((response) => {
-      if (response) return response;
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  if (new URL(request.url).origin !== self.location.origin) return;
 
-      return fetch(event.request).then((response) => {
-        if (!response || response.status !== 200 || response.type !== 'basic') {
-          return response;
+  event.respondWith(
+    fetch(request)
+      .then((response) => {
+        if (response && response.status === 200 && response.type === 'basic') {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
         }
-        const responseToCache = response.clone();
-        caches.open(CACHE_NAME).then((cache) => {
-          cache.put(event.request, responseToCache);
-        });
         return response;
-      });
-    })
+      })
+      .catch(() => caches.match(request))
   );
 });
 

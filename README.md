@@ -47,6 +47,11 @@ Au démarrage de l'app, le contenu local et le Gist sont fusionnés automatiquem
 - Compteur de mots en temps réel
 - Toolbar collante (reste visible en scrollant)
 
+### Épisodes et sommaire
+Pour garder lisibles les longs fichiers thématiques :
+- **+ Épisode** ajoute à la fin de la note un séparateur, un titre et la date du jour. Tu choisis le style du titre (grand titre, sous-titre ou texte en gras) ; l'app retient le dernier choix.
+- **☰ Sommaire** liste tous les titres de la note (H1, H2 et lignes entièrement en gras, y compris dans les anciennes notes). Un clic sur un titre y emmène directement. Sur grand écran, le sommaire reste ouvert à côté du texte.
+
 ### Raccourcis clavier
 
 | Raccourci | Action |
@@ -58,6 +63,8 @@ Au démarrage de l'app, le contenu local et le Gist sont fusionnés automatiquem
 | Ctrl+I | Italique |
 | Ctrl+L | Liste à puces |
 | Ctrl+Q | Citation |
+| Ctrl+E | Nouvel épisode (dernier style de titre utilisé) |
+| Ctrl+O | Ouvrir / fermer le sommaire |
 | Échap | Fermer les modals |
 
 ### PWA
