@@ -7,7 +7,8 @@
     
     <!-- PWA Meta Tags -->
     <meta name="description" content="Une app minimaliste pour prendre des notes simplement">
-    <meta name="theme-color" content="#000000">
+    <meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#131518" media="(prefers-color-scheme: dark)">
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
     <link rel="apple-touch-icon" href="./icon-192.png">
@@ -18,142 +19,223 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="apple-mobile-web-app-title" content="Write">
     
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
     <style>
+        /* ── Theme ──────────────────────────────────────────────────────
+           "Encre & papier" in light mode, "Nuit" in dark mode (follows the
+           device setting). Every color in the app comes from these variables. */
+        :root {
+            --bg: #F6F4EF;
+            --surface: #FFFFFF;
+            --surface-2: #FAF8F4;
+            --line: #E4E0D8;
+            --line-soft: #EFEBE3;
+            --text: #1D1B18;
+            --text-2: #3A3732;
+            --text-3: #4A463F;
+            --muted: #6B665E;
+            --accent: #2C4A7C;
+            --accent-hover: #1E3560;
+            --on-accent: #FFFFFF;
+            --chip-on-bg: #1D1B18;
+            --chip-on-text: #FFFFFF;
+            --hover: #EFEBE3;
+            --danger: #B3261E;
+            --ok: #4A7A4E;
+            --mark: #FCE7A8;
+            --overlay: rgba(29, 27, 24, 0.45);
+            --shadow: 0 1px 2px rgba(40, 30, 10, 0.05);
+            --shadow-hover: 0 10px 28px rgba(40, 30, 10, 0.10);
+            --page-line: #E8E4DC;
+            --tag-livre-bg: #E6ECF6;   --tag-livre: #2C4A7C;
+            --tag-podcast-bg: #F6E8DE; --tag-podcast: #8A4520;
+            --tag-pensee-bg: #EAEEE2;  --tag-pensee: #46582A;
+            --serif: 'Literata', Georgia, 'Times New Roman', serif;
+            --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            color-scheme: light;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #131518;
+                --surface: #1C1F24;
+                --surface-2: #181B1F;
+                --line: #2A2E35;
+                --line-soft: #262A30;
+                --text: #ECE9E3;
+                --text-2: #D3CFC7;
+                --text-3: #B9B4AB;
+                --muted: #A39E95;
+                --accent: #E2A653;
+                --accent-hover: #F0BE75;
+                --on-accent: #1A1408;
+                --chip-on-bg: #ECE9E3;
+                --chip-on-text: #131518;
+                --hover: #262A30;
+                --danger: #F2867A;
+                --ok: #8CC28F;
+                --mark: #6B5320;
+                --overlay: rgba(0, 0, 0, 0.6);
+                --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+                --shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.45);
+                --page-line: #2A2E35;
+                --tag-livre-bg: #22304A;   --tag-livre: #A9C2EE;
+                --tag-podcast-bg: #3A2A1E; --tag-podcast: #F0B98A;
+                --tag-pensee-bg: #27301F;  --tag-pensee: #B8CE92;
+                color-scheme: dark;
+            }
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
 
-        /* Custom scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: #F5F5F5;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: #000000;
-            border-radius: 3px;
-        }
-
-        ::-webkit-scrollbar-thumb:hover {
-            background: #333333;
-        }
-
-        * {
-            scrollbar-width: thin;
-            scrollbar-color: #000000 #F5F5F5;
-        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+        * { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
-            background: #FFFFFF;
-            color: #000000;
+            font-family: var(--sans);
+            background: var(--bg);
+            color: var(--text);
             min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
         }
 
-        /* Header */
+        button { font-family: inherit; color: inherit; }
+
+        a, button, input, select { -webkit-tap-highlight-color: transparent; }
+
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        /* ── App header ── */
         .header {
-            background: #000000;
-            color: #FFFFFF;
-            padding: 20px;
-            text-align: center;
-            border-bottom: 2px solid #000000;
-            position: relative;
+            height: 60px;
+            padding: 0 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--line);
+            background: var(--bg);
         }
 
         .header h1 {
-            font-size: 28px;
-            font-weight: 600;
+            font-family: var(--serif);
+            font-size: 24px;
+            font-weight: 700;
             letter-spacing: -0.5px;
         }
 
         .header-sync-btn {
-            position: absolute;
-            right: 20px;
-            top: 50%;
-            transform: translateY(-50%);
             background: transparent;
-            border: 1px solid rgba(255,255,255,0.3);
-            color: rgba(255,255,255,0.6);
-            padding: 5px 10px;
+            border: 1px solid var(--line);
+            color: var(--muted);
+            height: 34px;
+            padding: 0 14px;
+            border-radius: 17px;
             cursor: pointer;
-            font-size: 11px;
+            font-size: 13px;
             font-weight: 500;
-            font-family: inherit;
-            letter-spacing: 0.3px;
-            transition: all 0.2s;
+            transition: all 0.15s;
         }
 
-        .header-sync-btn:hover {
-            border-color: #FFFFFF;
-            color: #FFFFFF;
+        .header-sync-btn:hover { color: var(--text); border-color: var(--muted); }
+        .header-sync-btn.synced { color: var(--ok); }
+        .header-sync-btn.error  { color: var(--danger); border-color: var(--danger); }
+
+        /* ── Mode tabs (Notes / Livres) ── */
+        .mode-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            padding: 20px 20px 4px;
         }
 
-        .header-sync-btn.synced { color: #66BB6A; border-color: #66BB6A; }
-        .header-sync-btn.error  { color: #EF5350; border-color: #EF5350; }
+        .mode-tabs.hidden { display: none; }
 
-        /* Container */
+        .mode-tab {
+            height: 40px;
+            padding: 0 20px;
+            border-radius: 20px;
+            background: transparent;
+            border: 1px solid var(--line);
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-2);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .mode-tab:hover { border-color: var(--muted); }
+
+        .mode-tab.active {
+            background: var(--chip-on-bg);
+            border-color: var(--chip-on-bg);
+            color: var(--chip-on-text);
+        }
+
+        /* ── Lists (files, books) ── */
         .container {
             max-width: 800px;
             margin: 0 auto;
-            padding: 20px;
+            padding: 24px 20px 120px;
         }
 
-        /* Notes List View */
-        .notes-list-view {
-            display: block;
-        }
-
-        .notes-list-view.hidden {
-            display: none;
-        }
+        .notes-list-view { display: block; }
+        .notes-list-view.hidden { display: none; }
 
         .empty-state {
             text-align: center;
             padding: 80px 20px;
-            color: #666666;
+            color: var(--muted);
         }
 
         .empty-state h2 {
-            font-size: 24px;
-            margin-bottom: 12px;
+            font-family: var(--serif);
+            font-size: 26px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 10px;
         }
 
-        .empty-state p {
-            font-size: 16px;
-            margin-bottom: 30px;
-        }
+        .empty-state p { font-size: 15px; }
 
         .note-card {
-            background: #FFFFFF;
-            border: 2px solid #000000;
-            padding: 20px;
-            margin-bottom: 16px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 22px 24px;
+            margin-bottom: 14px;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: box-shadow 0.2s, transform 0.2s;
             position: relative;
+            box-shadow: var(--shadow);
         }
 
         .note-card:hover {
-            background: #F5F5F5;
-            transform: translateX(4px);
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
         }
 
         .note-card-title {
-            font-size: 20px;
+            font-family: var(--serif);
+            font-size: 22px;
             font-weight: 600;
-            margin-bottom: 8px;
             letter-spacing: -0.3px;
+            margin-bottom: 6px;
+            padding-right: 36px;
         }
 
         .note-card-preview {
             font-size: 14px;
-            color: #666666;
+            color: var(--text-3);
             line-height: 1.5;
             margin-bottom: 8px;
             overflow: hidden;
@@ -163,187 +245,495 @@
             -webkit-box-orient: vertical;
         }
 
-        .note-card-date {
-            font-size: 12px;
-            color: #999999;
-        }
+        .note-card-date { font-size: 12px; color: var(--muted); }
 
-        .note-card-delete {
+        .note-card-delete,
+        .episode-card-delete {
             position: absolute;
-            top: 20px;
-            right: 20px;
-            background: transparent;
-            color: #999999;
-            border: none;
-            padding: 4px;
-            cursor: pointer;
-            font-size: 18px;
-            transition: color 0.2s;
-        }
-
-        .note-card-delete:hover {
-            color: #FF0000;
-        }
-
-        /* Add Note Button */
-        .add-note-btn {
-            position: fixed;
-            bottom: 30px;
-            right: 30px;
-            width: 60px;
-            height: 60px;
-            background: #000000;
-            color: #FFFFFF;
-            border: none;
-            border-radius: 50%;
-            font-size: 32px;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-            transition: all 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 100;
-        }
-
-        .add-note-btn:hover {
-            transform: scale(1.1);
-            background: #333333;
-        }
-
-        .add-note-btn:active {
-            transform: scale(0.95);
-        }
-
-        /* Editor View */
-        .editor-view {
-            display: none;
-        }
-
-        .editor-view.active {
-            display: block;
-        }
-
-        .editor-header {
-            background: #FAFAFA;
-            padding: 16px 20px;
-            border-bottom: 1px solid #E0E0E0;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .back-btn {
-            background: #000000;
-            color: #FFFFFF;
-            border: none;
-            padding: 10px 20px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 500;
-        }
-
-        .back-btn:hover {
-            background: #333333;
-        }
-
-        .note-title-input {
-            width: 100%;
-            font-size: 32px;
-            font-weight: 700;
-            border: none;
-            outline: none;
-            padding: 30px 20px 20px;
-            background: #FFFFFF;
-            letter-spacing: -0.5px;
-        }
-
-        .note-title-input::placeholder {
-            color: #CCCCCC;
-        }
-
-        .editor-toolbar {
-            background: #FAFAFA;
-            padding: 8px 20px;
-            border-bottom: 1px solid #E0E0E0;
-            display: flex;
-            gap: 2px;
-            align-items: center;
-            position: sticky;
-            top: 0;
-            z-index: 10;
-        }
-
-        .editor-toolbar button {
-            padding: 6px 11px;
-            font-size: 13px;
-            font-weight: 600;
+            top: 14px;
+            right: 14px;
+            width: 32px;
             height: 32px;
             display: flex;
             align-items: center;
             justify-content: center;
             background: transparent;
             border: none;
+            border-radius: 8px;
+            color: var(--muted);
             cursor: pointer;
-            color: #555555;
-            border-radius: 3px;
-            letter-spacing: -0.2px;
-            font-family: inherit;
+            opacity: 0;
+            transition: opacity 0.15s, background 0.15s, color 0.15s;
         }
 
-        .editor-toolbar button:hover {
-            background: #E8E8E8;
-            color: #000000;
+        .note-card:hover .note-card-delete,
+        .episode-card:hover .episode-card-delete,
+        .note-card-delete:focus-visible,
+        .episode-card-delete:focus-visible { opacity: 1; }
+
+        .note-card-delete:hover,
+        .episode-card-delete:hover { background: var(--hover); color: var(--danger); }
+
+        /* Floating + button */
+        .add-note-btn {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            width: 58px;
+            height: 58px;
+            background: var(--accent);
+            color: var(--on-accent);
+            border: none;
+            border-radius: 50%;
+            font-size: 30px;
+            font-weight: 300;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+            transition: transform 0.15s, background 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
         }
+
+        .add-note-btn:hover { transform: scale(1.06); background: var(--accent-hover); }
+        .add-note-btn:active { transform: scale(0.96); }
+
+        /* ── Shared bits ── */
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 40px;
+            padding: 0 12px 0 6px;
+            margin-left: -6px;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            color: var(--accent);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            max-width: 50vw;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .back-btn:hover { background: var(--hover); }
+
+        .pill-btn {
+            height: 40px;
+            padding: 0 16px;
+            border-radius: 20px;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--text-2);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            transition: all 0.15s;
+        }
+
+        .pill-btn:hover { border-color: var(--muted); color: var(--text); }
+
+        .pill-btn.primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--on-accent);
+            font-weight: 600;
+        }
+
+        .pill-btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+        .pill-btn.danger:hover { color: var(--danger); border-color: var(--danger); }
+
+        .icon { width: 16px; height: 16px; flex-shrink: 0; }
+
+        /* Episode tags */
+        .tag-chip {
+            display: inline-flex;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 12px;
+            background: var(--hover);
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .tag-livre   { background: var(--tag-livre-bg);   color: var(--tag-livre); }
+        .tag-podcast { background: var(--tag-podcast-bg); color: var(--tag-podcast); }
+        .tag-pensee  { background: var(--tag-pensee-bg);  color: var(--tag-pensee); }
+
+        /* ── Episodes view: one file (theme) as a grid of episode cards ── */
+        .episodes-view { display: none; }
+        .episodes-view.active { display: block; }
+
+        .episodes-view .container {
+            max-width: 1180px;
+            padding: 24px 40px 120px;
+        }
+
+        .episodes-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .episodes-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .episodes-head-text { flex: 1; min-width: 0; }
+
+        .file-title-input {
+            width: 100%;
+            font-family: var(--serif);
+            font-size: 42px;
+            font-weight: 700;
+            letter-spacing: -1px;
+            line-height: 1.15;
+            border: none;
+            outline: none;
+            padding: 0;
+            margin-bottom: 8px;
+            background: transparent;
+            color: var(--text);
+        }
+
+        .file-title-input:focus-visible { outline: none; }
+
+        .episodes-meta { font-size: 14px; color: var(--muted); }
+
+        .episodes-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 240px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 16px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            color: var(--muted);
+        }
+
+        .search-box:focus-within { border-color: var(--accent); }
+
+        .search-box input {
+            flex: 1;
+            min-width: 0;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 15px;
+            font-family: inherit;
+            color: var(--text);
+        }
+
+        .search-box input::placeholder { color: var(--muted); }
+
+        .filter-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+
+        .filter-chip {
+            height: 44px;
+            padding: 0 16px;
+            border-radius: 22px;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--text-2);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s;
+        }
+
+        .filter-chip:hover { border-color: var(--muted); }
+
+        .filter-chip.active {
+            background: var(--chip-on-bg);
+            border-color: var(--chip-on-bg);
+            color: var(--chip-on-text);
+        }
+
+        .filter-chip .count { opacity: 0.6; margin-left: 4px; font-weight: 400; }
+
+        .sort-btn {
+            height: 44px;
+            padding: 0 14px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            background: transparent;
+            color: var(--text-2);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .sort-btn:hover { border-color: var(--muted); }
+
+        .episodes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 20px;
+        }
+
+        .episode-card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 230px;
+            padding: 20px 24px 18px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: box-shadow 0.2s, transform 0.2s;
+        }
+
+        .episode-card:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+        }
+
+        .episode-card-top {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 24px;
+            padding-right: 34px;
+        }
+
+        .episode-card-date { font-size: 12px; color: var(--muted); }
+
+        .episode-card-title {
+            font-family: var(--serif);
+            font-size: 21px;
+            font-weight: 600;
+            line-height: 1.3;
+            letter-spacing: -0.2px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .episode-card-preview {
+            font-family: var(--serif);
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text-3);
+            flex: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .episode-card-preview mark {
+            background: var(--mark);
+            color: var(--text);
+            border-radius: 2px;
+        }
+
+        .episode-card-footer {
+            font-size: 12px;
+            color: var(--muted);
+            padding-top: 10px;
+            border-top: 1px solid var(--line-soft);
+        }
+
+        .episodes-empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .legacy-restore {
+            margin-top: 48px;
+            font-size: 12px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .legacy-restore button {
+            background: none;
+            border: none;
+            color: var(--muted);
+            text-decoration: underline;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .legacy-restore button:hover { color: var(--text); }
+
+        /* ── Editor (one episode) ── */
+        .editor-view { display: none; }
+        .editor-view.active { display: block; }
+
+        .editor-header {
+            height: 60px;
+            padding: 0 32px;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .editor-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .editor-status {
+            font-size: 13px;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .editor-toolbar {
+            background: var(--surface-2);
+            padding: 8px 20px;
+            border-bottom: 1px solid var(--line-soft);
+            display: flex;
+            gap: 2px;
+            align-items: center;
+            justify-content: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .editor-toolbar button {
+            min-width: 40px;
+            height: 36px;
+            padding: 0 11px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            color: var(--text-2);
+            border-radius: 8px;
+        }
+
+        .editor-toolbar button:hover { background: var(--hover); color: var(--text); }
+        .editor-toolbar .danger:hover { color: var(--danger); }
 
         .toolbar-divider {
             width: 1px;
-            height: 24px;
-            background: #E0E0E0;
-            margin: 0 4px;
+            height: 20px;
+            background: var(--line);
+            margin: 0 6px;
         }
 
-        .save-btn {
-            background: #000000 !important;
-            color: #FFFFFF !important;
-            border: 2px solid #000000 !important;
-            padding: 10px 20px !important;
-            font-weight: 600;
-            margin-left: auto;
-        }
-
-        .save-btn:hover {
-            background: #333333 !important;
-        }
-
-        .note-content-editor {
-            min-height: calc(100vh - 240px);
-            padding: 40px 20px 100px;
-            font-size: 17px;
-            line-height: 1.85;
-            outline: none;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            letter-spacing: -0.1px;
+        .editor-page {
             max-width: 720px;
             margin: 0 auto;
+            padding: 48px 20px 0;
         }
+
+        .editor-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .tag-select {
+            appearance: none;
+            -webkit-appearance: none;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            padding-right: 26px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+        }
+
+        .note-title-input {
+            width: 100%;
+            font-family: var(--serif);
+            font-size: 40px;
+            font-weight: 700;
+            line-height: 1.2;
+            letter-spacing: -0.8px;
+            border: none;
+            outline: none;
+            padding: 0;
+            margin-bottom: 24px;
+            background: transparent;
+            color: var(--text);
+        }
+
+        .note-title-input:focus-visible { outline: none; }
+        .note-title-input::placeholder { color: var(--line); }
+
+        .note-content-editor {
+            min-height: calc(100vh - 380px);
+            padding-bottom: 100px;
+            font-family: var(--serif);
+            font-size: 19px;
+            line-height: 1.75;
+            color: var(--text);
+            outline: none;
+        }
+
+        .note-content-editor:focus-visible { outline: none; }
 
         .note-content-editor:empty:before {
             content: attr(data-placeholder);
-            color: #AAAAAA;
+            color: var(--muted);
         }
 
-        .note-content-editor:focus:before {
-            content: '';
-        }
+        .note-content-editor:focus:before { content: ''; }
 
         .note-content-editor p { margin-bottom: 1em; }
 
         .note-content-editor h1 {
-            font-size: 1.85em;
+            font-size: 1.6em;
             font-weight: 700;
             line-height: 1.25;
-            margin: 1.4em 0 0.4em;
+            margin: 1.4em 0 0.5em;
             letter-spacing: -0.5px;
         }
 
@@ -351,15 +741,15 @@
             font-size: 1.25em;
             font-weight: 600;
             line-height: 1.35;
-            margin: 1.2em 0 0.3em;
+            margin: 1.2em 0 0.4em;
             letter-spacing: -0.3px;
         }
 
         .note-content-editor blockquote {
-            border-left: 3px solid #000000;
-            padding: 0.2em 0 0.2em 1.2em;
+            border-left: 2px solid var(--line);
+            padding: 0.1em 0 0.1em 1.2em;
             margin: 1em 0;
-            color: #555555;
+            color: var(--text-3);
             font-style: italic;
         }
 
@@ -369,338 +759,150 @@
             margin-bottom: 1em;
         }
 
-        .note-content-editor li { line-height: 1.85; margin-bottom: 0.25em; }
+        .note-content-editor li { margin-bottom: 0.25em; }
 
-        /* Episodes view: one file (theme) shown as a grid of episode cards */
-        .episodes-view {
+        .note-content-editor hr {
+            border: none;
+            border-top: 1px solid var(--line);
+            margin: 3em auto 2em;
+            width: 40%;
+        }
+
+        .note-content-editor small { font-size: 0.75em; color: var(--muted); }
+
+        .editor-footer {
+            position: sticky;
+            bottom: 0;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px 20px;
+            font-size: 13px;
+            color: var(--muted);
+            background: var(--bg);
+            border-top: 1px solid var(--line-soft);
+        }
+
+        .editor-footer:empty { display: none; }
+
+        /* Focus mode: only the text remains */
+        body.focus-mode .header,
+        body.focus-mode .editor-toolbar,
+        body.focus-mode .editor-footer,
+        body.focus-mode .editor-header .back-btn,
+        body.focus-mode .editor-header .hide-in-focus {
             display: none;
         }
 
-        .episodes-view.active {
-            display: block;
-        }
+        body.focus-mode .editor-header { border-bottom-color: transparent; justify-content: flex-end; }
+        body.focus-mode .editor-header .editor-actions { opacity: 0.35; transition: opacity 0.2s; }
+        body.focus-mode .editor-header .editor-actions:hover { opacity: 1; }
+        body.focus-mode .editor-page { padding-top: 10vh; }
 
-        .episodes-view .container {
-            max-width: 1040px;
-            padding-bottom: 120px;
-        }
-
-        .file-delete-btn {
-            background: transparent;
-            border: 1px solid #E0E0E0;
-            color: #999999;
-            padding: 8px 14px;
-            cursor: pointer;
-            font-size: 13px;
-            font-family: inherit;
-        }
-
-        .file-delete-btn:hover {
-            color: #CC0000;
-            border-color: #CC0000;
-        }
-
-        .file-title-input {
-            width: 100%;
-            font-size: 30px;
-            font-weight: 700;
-            letter-spacing: -0.5px;
-            border: none;
-            outline: none;
-            padding: 16px 0 4px;
-            background: transparent;
-            font-family: inherit;
-        }
-
-        .episodes-meta {
-            font-size: 13px;
-            color: #999999;
-            margin-bottom: 20px;
-        }
-
-        .episodes-controls {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-
-        .episodes-controls input {
-            flex: 1;
-            min-width: 0;
-            padding: 10px 14px;
-            border: 1px solid #E0E0E0;
-            font-size: 15px;
-            font-family: inherit;
-            outline: none;
-        }
-
-        .episodes-controls input:focus {
-            border-color: #000000;
-        }
-
-        .episodes-controls button {
-            background: #FAFAFA;
-            border: 1px solid #E0E0E0;
-            padding: 0 14px;
-            font-size: 13px;
-            font-family: inherit;
-            cursor: pointer;
-            white-space: nowrap;
-            color: #555555;
-        }
-
-        .episodes-controls button:hover {
-            border-color: #000000;
-            color: #000000;
-        }
-
-        .episodes-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-            gap: 16px;
-        }
-
-        .episode-card {
-            position: relative;
-            border: 2px solid #000000;
-            background: #FFFFFF;
-            padding: 18px 18px 14px;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            min-height: 190px;
-            transition: transform 0.15s, box-shadow 0.15s;
-        }
-
-        .episode-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 4px 4px 0 #000000;
-        }
-
-        .episode-card-title {
-            font-size: 17px;
-            font-weight: 700;
-            line-height: 1.3;
-            letter-spacing: -0.2px;
-            padding-right: 22px;
-            margin-bottom: 4px;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-
-        .episode-card-date {
-            font-size: 12px;
-            color: #999999;
-            margin-bottom: 10px;
-        }
-
-        .episode-card-preview {
-            font-size: 14px;
-            line-height: 1.55;
-            color: #555555;
-            flex: 1;
-            display: -webkit-box;
-            -webkit-line-clamp: 5;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-
-        .episode-card-preview mark {
-            background: #FFF176;
-            color: #000000;
-        }
-
-        .episode-card-footer {
-            font-size: 12px;
-            color: #BBBBBB;
-            margin-top: 10px;
-        }
-
-        .episode-card-delete {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            background: transparent;
-            border: none;
-            font-size: 20px;
-            line-height: 1;
-            color: #CCCCCC;
-            cursor: pointer;
-            padding: 2px 6px;
-        }
-
-        .episode-card-delete:hover {
-            color: #CC0000;
-        }
-
-        .episodes-empty {
-            grid-column: 1 / -1;
-            text-align: center;
-            padding: 60px 20px;
-            color: #999999;
-            font-size: 15px;
-            line-height: 1.6;
-        }
-
-        .legacy-restore {
-            margin-top: 40px;
-            font-size: 12px;
-            color: #BBBBBB;
-            text-align: center;
-        }
-
-        .legacy-restore button {
-            background: none;
-            border: none;
-            color: #999999;
-            text-decoration: underline;
-            cursor: pointer;
-            font-size: 12px;
-            font-family: inherit;
-        }
-
-        .editor-file-name {
-            font-size: 13px;
-            color: #999999;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            margin-left: 16px;
-            flex: 1;
-        }
-
-        .editor-footer {
-            max-width: 720px;
-            margin: 0 auto;
-            padding: 0 20px 30px;
-            font-size: 12px;
-            color: #CCCCCC;
-            text-align: right;
-        }
-
-        /* Modal */
+        /* ── Modal ── */
         .modal-overlay {
             position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.5);
+            inset: 0;
+            background: var(--overlay);
             display: none;
             align-items: center;
             justify-content: center;
             z-index: 1000;
+            padding: 20px;
         }
 
-        .modal-overlay.active {
-            display: flex;
-        }
+        .modal-overlay.active { display: flex; }
 
         .modal {
-            background: #FFFFFF;
-            border: 2px solid #000000;
-            padding: 30px;
-            max-width: 500px;
-            width: 90%;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 28px;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
         }
 
         .modal h2 {
+            font-family: var(--serif);
             font-size: 24px;
-            margin-bottom: 20px;
+            font-weight: 600;
+            margin-bottom: 18px;
         }
 
         .modal input {
             width: 100%;
             font-size: 16px;
-            padding: 12px;
-            border: 2px solid #000000;
+            font-family: inherit;
+            padding: 12px 14px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--bg);
+            color: var(--text);
             outline: none;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
+
+        .modal input:focus { border-color: var(--accent); }
+
+        .modal-text { font-size: 14px; color: var(--muted); margin-bottom: 20px; line-height: 1.6; }
+        .modal-label { font-size: 13px; font-weight: 600; display: block; margin-bottom: 6px; }
+        .modal-label span { font-weight: 400; color: var(--muted); }
+        .modal-message { font-size: 13px; color: var(--muted); min-height: 18px; margin-bottom: 16px; }
 
         .modal-buttons {
             display: flex;
-            gap: 12px;
+            gap: 10px;
             justify-content: flex-end;
         }
 
         .modal-buttons button {
-            padding: 12px 24px;
+            height: 42px;
+            padding: 0 20px;
             font-size: 14px;
-            cursor: pointer;
-            border: 2px solid #000000;
-            background: #FFFFFF;
             font-weight: 500;
+            cursor: pointer;
+            border: 1px solid var(--line);
+            border-radius: 21px;
+            background: var(--surface);
+            color: var(--text-2);
         }
+
+        .modal-buttons button:hover { border-color: var(--muted); }
 
         .modal-buttons button.primary {
-            background: #000000;
-            color: #FFFFFF;
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--on-accent);
+            font-weight: 600;
         }
 
-        .modal-buttons button:hover {
-            opacity: 0.8;
-        }
+        .modal-buttons button.primary:hover { background: var(--accent-hover); }
 
-        /* Toast */
+        .modal-buttons button.danger { color: var(--danger); border-color: var(--danger); margin-right: auto; }
+
+        /* ── Toast ── */
         .toast {
             position: fixed;
-            bottom: 24px;
+            bottom: 28px;
             left: 50%;
-            transform: translateX(-50%);
-            background: #000000;
-            color: #FFFFFF;
-            padding: 16px 24px;
+            transform: translate(-50%, 10px);
+            background: var(--chip-on-bg);
+            color: var(--chip-on-text);
+            padding: 12px 20px;
+            border-radius: 22px;
             opacity: 0;
-            transition: opacity 0.3s;
+            pointer-events: none;
+            transition: opacity 0.25s, transform 0.25s;
             z-index: 1001;
             font-size: 14px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            font-weight: 500;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
         }
 
-        .toast.show {
-            opacity: 1;
-        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-        /* Mode tabs (Notes / Livres) */
-        .mode-tabs {
-            display: flex;
-            justify-content: center;
-            border-bottom: 2px solid #000000;
-            background: #FAFAFA;
-        }
-
-        .mode-tabs.hidden {
-            display: none;
-        }
-
-        .mode-tab {
-            flex: 1;
-            max-width: 200px;
-            padding: 12px;
-            background: transparent;
-            border: none;
-            border-bottom: 3px solid transparent;
-            margin-bottom: -2px;
-            font-size: 14px;
-            font-weight: 600;
-            font-family: inherit;
-            color: #999999;
-            cursor: pointer;
-        }
-
-        .mode-tab:hover {
-            color: #000000;
-        }
-
-        .mode-tab.active {
-            color: #000000;
-            border-bottom-color: #000000;
-        }
-
-        /* Book editor */
+        /* ── Book editor ── */
         .book-stage {
             display: flex;
             align-items: center;
@@ -709,18 +911,15 @@
             padding: 30px 20px;
         }
 
-        .book-spread {
-            display: flex;
-            align-items: stretch;
-        }
+        .book-spread { display: flex; align-items: stretch; }
 
         .book-page-frame {
             width: 420px;
             height: 620px;
-            border: 2px solid #000000;
+            border: 1px solid var(--line);
             position: relative;
-            background: #FFFFFF;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+            background: var(--surface);
+            box-shadow: 0 6px 24px rgba(40, 30, 10, 0.10);
             flex-shrink: 0;
         }
 
@@ -730,21 +929,21 @@
             scroll-behavior: smooth;
         }
 
-        .book-page-frame.is-mirror {
-            overflow: hidden;
-        }
+        .book-page-frame.is-mirror { overflow: hidden; }
 
         .book-spine {
             width: 14px;
             flex-shrink: 0;
-            background: linear-gradient(to right, rgba(0,0,0,0.18), rgba(0,0,0,0.02) 45%, rgba(0,0,0,0.02) 55%, rgba(0,0,0,0.18));
+            background: linear-gradient(to right, rgba(0,0,0,0.16), rgba(0,0,0,0.02) 45%, rgba(0,0,0,0.02) 55%, rgba(0,0,0,0.16));
         }
 
         .book-page-content {
             min-height: 100%;
             padding: 48px 40px;
+            font-family: var(--serif);
             font-size: 16px;
             line-height: 1.8;
+            color: var(--text);
             outline: none;
             box-sizing: border-box;
             background-repeat: repeat-y;
@@ -753,7 +952,7 @@
 
         .book-page-content:empty:before {
             content: attr(data-placeholder);
-            color: #AAAAAA;
+            color: var(--muted);
         }
 
         .book-page-content p { margin-bottom: 1em; }
@@ -766,84 +965,75 @@
         }
 
         .page-nav {
-            width: 40px;
-            height: 40px;
+            width: 44px;
+            height: 44px;
             flex-shrink: 0;
-            background: transparent;
-            border: 2px solid #000000;
+            background: var(--surface);
+            border: 1px solid var(--line);
             border-radius: 50%;
-            font-size: 18px;
+            font-size: 20px;
+            color: var(--text);
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.15s;
         }
 
-        .page-nav:hover {
-            background: #000000;
-            color: #FFFFFF;
-        }
+        .page-nav:hover { border-color: var(--accent); color: var(--accent); }
 
-        .page-nav:disabled {
-            opacity: 0.25;
-            cursor: default;
-        }
-
-        .page-nav:disabled:hover {
-            background: transparent;
-            color: #000000;
-        }
+        .page-nav:disabled { opacity: 0.3; cursor: default; }
+        .page-nav:disabled:hover { border-color: var(--line); color: var(--text); }
 
         .book-editor-footer {
             text-align: center;
             font-size: 13px;
-            color: #666666;
+            color: var(--muted);
             padding-bottom: 24px;
         }
 
-        /* Responsive */
+        /* ── Phone ── */
         @media (max-width: 768px) {
-            .header h1 {
-                font-size: 24px;
-            }
+            .header { padding: 0 16px; }
+            .header h1 { font-size: 22px; }
 
-            .container {
-                padding: 16px;
-            }
+            .container { padding: 16px 16px 110px; }
+            .episodes-view .container { padding: 16px 16px 110px; }
 
-            .note-card {
-                padding: 16px;
-            }
+            .note-card { padding: 18px; }
 
-            .note-title-input {
-                font-size: 24px;
-                padding: 20px 16px 16px;
-            }
+            .file-title-input { font-size: 30px; }
 
-            .note-content-editor {
-                padding: 16px;
-                font-size: 15px;
-            }
+            .episodes-head .new-episode-btn { display: none; }
+
+            .filter-chips { width: 100%; overflow-x: auto; flex-wrap: nowrap; }
+            .filter-chip { flex-shrink: 0; }
+
+            .episodes-grid { grid-template-columns: 1fr; gap: 14px; }
+            .episode-card { min-height: 0; }
+
+            /* No hover on touch screens: keep delete buttons visible */
+            .note-card-delete,
+            .episode-card-delete { opacity: 1; }
+
+            .editor-header { padding: 0 12px; }
+            .editor-status { display: none; }
+
+            .editor-page { padding: 28px 18px 0; }
+            .note-title-input { font-size: 28px; margin-bottom: 18px; }
+            .note-content-editor { font-size: 17px; }
 
             /* Too many buttons for one row on a phone: let the toolbar scroll sideways */
             .editor-toolbar {
                 overflow-x: auto;
-                padding: 8px 12px;
+                justify-content: flex-start;
+                padding: 6px 10px;
             }
 
-            .editor-toolbar button {
-                flex-shrink: 0;
-            }
+            .editor-toolbar button { flex-shrink: 0; }
 
             .add-note-btn {
                 bottom: 20px;
                 right: 20px;
                 width: 56px;
                 height: 56px;
-                font-size: 28px;
-            }
-
-            .note-card-delete {
-                font-size: 16px;
-                padding: 4px;
             }
 
             .book-page-frame {
@@ -851,26 +1041,20 @@
                 height: 65vh;
             }
 
-            .book-stage {
-                gap: 8px;
-                padding: 16px 8px;
-            }
+            .book-stage { gap: 8px; padding: 16px 8px; }
 
-            .page-nav {
-                width: 32px;
-                height: 32px;
-            }
+            .page-nav { width: 36px; height: 36px; }
 
             /* A two-page spread doesn't fit on a small screen — show only the live page */
             .book-spine,
-            .book-page-frame.is-mirror {
-                display: none;
-            }
+            .book-page-frame.is-mirror { display: none; }
 
-            .book-page-content {
-                padding: 28px 20px;
-                font-size: 15px;
-            }
+            .book-page-content { padding: 28px 20px; font-size: 15px; }
+        }
+
+        /* The big "Nouvel épisode" button replaces the floating + on wide screens */
+        @media (min-width: 769px) {
+            #add-episode-btn { display: none !important; }
         }
     </style>
 </head>
@@ -903,16 +1087,31 @@
 
     <!-- Episodes View: the open file, its episodes as cards -->
     <div class="episodes-view" id="episodes-view">
-        <div class="editor-header">
-            <button class="back-btn" onclick="closeFile()">← Fichiers</button>
-            <button class="file-delete-btn" onclick="deleteCurrentFile()">Supprimer le fichier</button>
-        </div>
         <div class="container">
-            <input type="text" id="file-title" class="file-title-input" placeholder="Nom du fichier">
-            <div class="episodes-meta" id="episodes-meta"></div>
+            <div class="episodes-topbar">
+                <button class="back-btn" onclick="closeFile()">
+                    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                    Fichiers
+                </button>
+                <button class="pill-btn danger" onclick="deleteCurrentFile()">Supprimer le fichier</button>
+            </div>
+            <div class="episodes-head">
+                <div class="episodes-head-text">
+                    <input type="text" id="file-title" class="file-title-input" placeholder="Nom du fichier" aria-label="Nom du fichier">
+                    <div class="episodes-meta" id="episodes-meta"></div>
+                </div>
+                <button class="pill-btn primary new-episode-btn" onclick="newEpisode()" style="height:44px; padding:0 20px; font-size:14px;">
+                    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                    Nouvel épisode
+                </button>
+            </div>
             <div class="episodes-controls">
-                <input type="search" id="episode-search" placeholder="Rechercher un épisode…">
-                <button id="episode-sort-btn" onclick="toggleEpisodeSort()"></button>
+                <label class="search-box">
+                    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    <input type="search" id="episode-search" placeholder="Rechercher dans ce fichier…" aria-label="Rechercher dans ce fichier">
+                </label>
+                <div class="filter-chips" id="filter-chips"></div>
+                <button class="sort-btn" id="episode-sort-btn" onclick="toggleEpisodeSort()"></button>
             </div>
             <div class="episodes-grid" id="episodes-grid"></div>
             <div class="legacy-restore" id="legacy-restore"></div>
@@ -922,33 +1121,56 @@
     <!-- Editor View: one episode -->
     <div class="editor-view" id="editor-view">
         <div class="editor-header">
-            <button class="back-btn" onclick="closeEditor()">← Épisodes</button>
-            <span class="editor-file-name" id="editor-file-name"></span>
+            <button class="back-btn" onclick="closeEditor()" id="editor-back-btn">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                <span id="editor-file-name"></span>
+            </button>
+            <div class="editor-actions">
+                <span class="editor-status hide-in-focus" id="editor-status"></span>
+                <button class="pill-btn" id="focus-btn" onclick="toggleFocusMode()" title="Mode concentration (Ctrl+Maj+F)">
+                    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                    <span id="focus-btn-label">Concentration</span>
+                </button>
+                <button class="pill-btn primary hide-in-focus" onclick="saveAndClose()">Enregistrer</button>
+            </div>
         </div>
-        <input type="text" id="note-title" class="note-title-input" placeholder="Titre de l'épisode">
         <div class="editor-toolbar">
             <button onclick="formatBlock('h1')" title="Titre (Ctrl+1)">H1</button>
             <button onclick="formatBlock('h2')" title="Sous-titre (Ctrl+2)">H2</button>
             <div class="toolbar-divider"></div>
-            <button onclick="formatText('bold')" title="Gras (Ctrl+B)"><strong>B</strong></button>
-            <button onclick="formatText('italic')" title="Italique (Ctrl+I)"><em>I</em></button>
+            <button onclick="formatText('bold')" title="Gras (Ctrl+B)" aria-label="Gras"><strong>B</strong></button>
+            <button onclick="formatText('italic')" title="Italique (Ctrl+I)" aria-label="Italique"><em style="font-family: var(--serif);">I</em></button>
             <div class="toolbar-divider"></div>
             <button onclick="insertList()" title="Liste à puces (Ctrl+L)">Liste</button>
             <button onclick="insertBlockquote()" title="Citation (Ctrl+Q)">Citation</button>
             <div class="toolbar-divider"></div>
-            <button onclick="deleteCurrentEpisode()" title="Supprimer l'épisode">Supprimer</button>
-            <button class="save-btn" onclick="saveAndClose()">Enregistrer</button>
+            <button class="danger" onclick="deleteCurrentEpisode()" title="Supprimer l'épisode">Supprimer</button>
         </div>
-        <div id="note-content" class="note-content-editor" contenteditable="true" data-placeholder="Commencez à écrire..."></div>
-        <div class="editor-footer"><span id="word-count"></span></div>
+        <div class="editor-page">
+            <div class="editor-meta">
+                <select id="episode-tag" class="tag-chip tag-select" aria-label="Étiquette de l'épisode" onchange="setCurrentEpisodeTag(this.value)">
+                    <option value="">Sans étiquette</option>
+                    <option value="livre">Livre</option>
+                    <option value="podcast">Podcast</option>
+                    <option value="pensee">Pensée</option>
+                </select>
+                <span id="episode-date"></span>
+            </div>
+            <input type="text" id="note-title" class="note-title-input" placeholder="Titre de l'épisode" aria-label="Titre de l'épisode">
+            <div id="note-content" class="note-content-editor" contenteditable="true" data-placeholder="Commencez à écrire..."></div>
+        </div>
+        <div class="editor-footer" id="word-count"></div>
     </div>
 
     <!-- Book Editor View -->
     <div class="editor-view" id="book-editor-view">
         <div class="editor-header">
-            <button class="back-btn" onclick="closeBookEditor()">← Retour</button>
-            <span id="book-title-display" style="font-weight:600; font-size:15px;"></span>
-            <button class="save-btn" onclick="saveAndCloseBook()">Enregistrer</button>
+            <button class="back-btn" onclick="closeBookEditor()">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                Livres
+            </button>
+            <span id="book-title-display" style="font-family: var(--serif); font-weight:600; font-size:17px;"></span>
+            <button class="pill-btn primary" onclick="saveAndCloseBook()">Enregistrer</button>
         </div>
         <div class="editor-toolbar">
             <button onclick="formatBookText('bold')" title="Gras (Ctrl+B)"><strong>B</strong></button>
@@ -956,10 +1178,10 @@
             <div class="toolbar-divider"></div>
             <button onclick="formatBookBlock('h1')" title="Nouveau chapitre (Ctrl+1)">Chapitre</button>
             <div class="toolbar-divider"></div>
-            <button onclick="deleteCurrentBook()" title="Supprimer">Supprimer</button>
+            <button class="danger" onclick="deleteCurrentBook()" title="Supprimer">Supprimer</button>
         </div>
         <div class="book-stage">
-            <button class="page-nav" id="book-prev-btn" onclick="goToPrevBookPage()">‹</button>
+            <button class="page-nav" id="book-prev-btn" onclick="goToPrevBookPage()" aria-label="Page précédente">‹</button>
             <div class="book-spread">
                 <div class="book-page-frame is-mirror" id="book-page-frame-left">
                     <div id="book-page-mirror" class="book-page-content" contenteditable="false"></div>
@@ -969,7 +1191,7 @@
                     <div id="book-page-content" class="book-page-content" contenteditable="true" data-placeholder="Commencez votre histoire..."></div>
                 </div>
             </div>
-            <button class="page-nav" id="book-next-btn" onclick="goToNextBookPage()">›</button>
+            <button class="page-nav" id="book-next-btn" onclick="goToNextBookPage()" aria-label="Page suivante">›</button>
         </div>
         <div class="book-editor-footer">
             <span id="book-page-indicator"></span> · <span id="book-word-count"></span>
@@ -977,9 +1199,9 @@
     </div>
 
     <!-- Add Note Button -->
-    <button class="add-note-btn" id="add-note-btn" onclick="showNewNoteModal()">+</button>
-    <button class="add-note-btn" id="add-episode-btn" onclick="newEpisode()" title="Nouvel épisode" style="display:none;">+</button>
-    <button class="add-note-btn" id="add-book-btn" onclick="showNewBookModal()" style="display:none;">+</button>
+    <button class="add-note-btn" id="add-note-btn" onclick="showNewNoteModal()" aria-label="Nouveau fichier">+</button>
+    <button class="add-note-btn" id="add-episode-btn" onclick="newEpisode()" aria-label="Nouvel épisode" style="display:none;">+</button>
+    <button class="add-note-btn" id="add-book-btn" onclick="showNewBookModal()" aria-label="Nouveau livre" style="display:none;">+</button>
 
     <!-- New Note Modal -->
     <div class="modal-overlay" id="new-note-modal">
@@ -1009,20 +1231,20 @@
     <div class="modal-overlay" id="sync-modal">
         <div class="modal">
             <h2>GitHub Gist</h2>
-            <p style="font-size:14px; color:#666666; margin-bottom:20px; line-height:1.6;">
+            <p class="modal-text">
                 Tes notes seront sauvegardées dans un Gist privé sur ton compte GitHub.
                 Crée un <strong>Personal Access Token</strong> avec la permission <strong>gist</strong> sur github.com/settings/tokens.
             </p>
-            <label style="font-size:13px; font-weight:600; display:block; margin-bottom:6px;">Token GitHub</label>
+            <label class="modal-label" for="github-token-input">Token GitHub</label>
             <input type="password" id="github-token-input" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
-            <label style="font-size:13px; font-weight:600; display:block; margin-bottom:6px;">
+            <label class="modal-label" for="gist-id-input">
                 Gist ID existant
-                <span style="font-weight:400; color:#999999;"> — laisser vide pour en créer un nouveau</span>
+                <span> — laisser vide pour en créer un nouveau</span>
             </label>
             <input type="text" id="gist-id-input" placeholder="Optionnel — pour restaurer depuis un gist existant">
-            <p id="sync-message" style="font-size:13px; color:#666666; min-height:18px; margin-bottom:16px;"></p>
+            <p id="sync-message" class="modal-message"></p>
             <div class="modal-buttons">
-                <button id="disconnect-btn" onclick="disconnectGithub()" style="display:none; color:#CC0000; border-color:#CC0000;">Déconnecter</button>
+                <button id="disconnect-btn" class="danger" onclick="disconnectGithub()" style="display:none;">Déconnecter</button>
                 <button onclick="closeSyncModal()">Annuler</button>
                 <button class="primary" onclick="connectGithub()">Connecter</button>
             </div>
@@ -1481,7 +1703,7 @@
 
                 return `
                     <div class="note-card" onclick="openNote('${note.id}')">
-                        <button class="note-card-delete" onclick="event.stopPropagation(); deleteNote('${note.id}')">🗑️</button>
+                        <button class="note-card-delete" aria-label="Supprimer le fichier" onclick="event.stopPropagation(); deleteNote('${note.id}')"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button>
                         <div class="note-card-title">${escapeHTML(note.title)}</div>
                         <div class="note-card-preview">${escapeHTML(preview)}</div>
                         <div class="note-card-date">${formatDate(note.timestamp, true)}</div>
@@ -1503,43 +1725,102 @@
                 + escapeHTML(text.slice(idx + query.length, idx + query.length + 240));
         }
 
+        // ── Tags & estimates ──
+        // Each episode can carry a tag saying what it's for. Estimates use
+        // ~250 words per printed book page and ~150 words per minute read aloud.
+        const TAGS = { livre: 'Livre', podcast: 'Podcast', pensee: 'Pensée' };
+        const WORDS_PER_PAGE = 250;
+        const WORDS_PER_MINUTE = 150;
+        let currentTagFilter = 'all';
+
+        function plural(n, word) {
+            return `${n.toLocaleString('fr-FR')} ${word}${n > 1 ? 's' : ''}`;
+        }
+
+        function estimatePages(words) {
+            return words ? `~${plural(Math.max(1, Math.round(words / WORDS_PER_PAGE)), 'page')}` : '';
+        }
+
+        function estimateMinutes(words) {
+            return words ? `~${Math.max(1, Math.round(words / WORDS_PER_MINUTE))} min à l’oral` : '';
+        }
+
+        // Card footer: what matters depends on what the episode is for
+        function episodeStats(words, tag) {
+            const parts = [plural(words, 'mot')];
+            if (tag === 'livre' && words) parts.push(estimatePages(words));
+            if (tag === 'podcast' && words) parts.push(estimateMinutes(words));
+            return parts.join(' · ');
+        }
+
+        function tagChipHTML(tag) {
+            return TAGS[tag] ? `<span class="tag-chip tag-${tag}">${TAGS[tag]}</span>` : '';
+        }
+
+        function setTagFilter(tag) {
+            currentTagFilter = tag;
+            renderEpisodes();
+        }
+
         // Render the open file's episodes as cards
         function renderEpisodes() {
             const note = getCurrentNote();
             if (!note) return;
             const grid = document.getElementById('episodes-grid');
             const sort = localStorage.getItem(EPISODE_SORT_KEY) || 'recent';
-            document.getElementById('episode-sort-btn').textContent =
-                sort === 'recent' ? '↓ Plus récents' : '↓ Ordre d’écriture';
+            document.getElementById('episode-sort-btn').innerHTML =
+                `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>`
+                + (sort === 'recent' ? 'Plus récents' : 'Ordre d’écriture');
 
             const eps = note.episodes;
-            const totalWords = eps.reduce((sum, ep) => sum + countWords(stripHTML(ep.content)), 0);
+            const all = eps.map((ep, i) => {
+                const text = stripHTML(ep.content);
+                return { ep, i, text, words: countWords(text) };
+            });
+
+            const totalWords = all.reduce((sum, e) => sum + e.words, 0);
             document.getElementById('episodes-meta').textContent = eps.length
-                ? `${eps.length} épisode${eps.length > 1 ? 's' : ''} · ${totalWords} mot${totalWords > 1 ? 's' : ''}`
+                ? [plural(eps.length, 'épisode'), plural(totalWords, 'mot'), estimatePages(totalWords), estimateMinutes(totalWords)].filter(Boolean).join(' · ')
                 : '';
 
+            // Filter chips, with a count per tag; tags nobody uses are hidden
+            const counts = {};
+            for (const e of all) counts[e.ep.tag || ''] = (counts[e.ep.tag || ''] || 0) + 1;
+            if (currentTagFilter !== 'all' && !counts[currentTagFilter]) currentTagFilter = 'all';
+            const usedTags = Object.keys(TAGS).filter(t => counts[t]);
+            document.getElementById('filter-chips').innerHTML = usedTags.length === 0 ? '' :
+                [`<button class="filter-chip ${currentTagFilter === 'all' ? 'active' : ''}" onclick="setTagFilter('all')">Tous</button>`]
+                .concat(usedTags.map(t =>
+                    `<button class="filter-chip ${currentTagFilter === t ? 'active' : ''}" onclick="setTagFilter('${t}')">${TAGS[t]}<span class="count">${counts[t]}</span></button>`
+                )).join('');
+
             const query = fold(document.getElementById('episode-search').value.trim());
-            let list = eps.map((ep, i) => ({ ep, i, text: stripHTML(ep.content) }));
+            let list = all;
+            if (currentTagFilter !== 'all') list = list.filter(({ ep }) => (ep.tag || '') === currentTagFilter);
             if (query) list = list.filter(({ ep, text }) => fold(`${ep.title} ${text}`).includes(query));
-            if (sort === 'recent') list.sort((a, b) => (b.ep.timestamp - a.ep.timestamp) || (b.i - a.i));
+            if (sort === 'recent') list = [...list].sort((a, b) => (b.ep.timestamp - a.ep.timestamp) || (b.i - a.i));
 
             if (eps.length === 0) {
-                grid.innerHTML = `<div class="episodes-empty">Aucun épisode pour l'instant.<br>Clique sur + pour écrire le premier.</div>`;
+                grid.innerHTML = `<div class="episodes-empty">Aucun épisode pour l'instant.<br>Clique sur « Nouvel épisode » pour écrire le premier.</div>`;
             } else if (list.length === 0) {
-                grid.innerHTML = `<div class="episodes-empty">Aucun épisode ne contient « ${escapeHTML(document.getElementById('episode-search').value.trim())} ».</div>`;
+                grid.innerHTML = query
+                    ? `<div class="episodes-empty">Aucun épisode ne contient « ${escapeHTML(document.getElementById('episode-search').value.trim())} ».</div>`
+                    : `<div class="episodes-empty">Aucun épisode avec cette étiquette.</div>`;
             } else {
-                grid.innerHTML = list.map(({ ep, text }) => {
-                    const words = countWords(text);
-                    return `
-                        <div class="episode-card" onclick="openEpisode('${ep.id}')">
-                            <button class="episode-card-delete" title="Supprimer l'épisode" onclick="event.stopPropagation(); deleteEpisode('${ep.id}')">×</button>
-                            <div class="episode-card-title">${escapeHTML(ep.title || 'Sans titre')}</div>
-                            <div class="episode-card-date">${formatDate(ep.created || ep.timestamp)}</div>
-                            <div class="episode-card-preview">${episodePreview(text, query)}</div>
-                            <div class="episode-card-footer">${words} mot${words > 1 ? 's' : ''}</div>
+                grid.innerHTML = list.map(({ ep, text, words }) => `
+                    <div class="episode-card" onclick="openEpisode('${ep.id}')">
+                        <button class="episode-card-delete" title="Supprimer l'épisode" aria-label="Supprimer l'épisode" onclick="event.stopPropagation(); deleteEpisode('${ep.id}')">
+                            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                        </button>
+                        <div class="episode-card-top">
+                            ${tagChipHTML(ep.tag)}
+                            <span class="episode-card-date">${formatDate(ep.created || ep.timestamp)}</span>
                         </div>
-                    `;
-                }).join('');
+                        <div class="episode-card-title">${escapeHTML(ep.title || 'Sans titre')}</div>
+                        <div class="episode-card-preview">${episodePreview(text, query)}</div>
+                        <div class="episode-card-footer">${episodeStats(words, ep.tag)}</div>
+                    </div>
+                `).join('');
             }
 
             document.getElementById('legacy-restore').innerHTML = note.legacyContent
@@ -1597,6 +1878,7 @@
             if (!note) return;
             currentNoteId = noteId;
             currentEpisodeId = null;
+            currentTagFilter = 'all';
             document.getElementById('file-title').value = note.title;
             document.getElementById('episode-search').value = '';
             showNotesView('episodes');
@@ -1677,7 +1959,8 @@
             const note = getCurrentNote();
             if (!note) return;
             const now = Date.now();
-            const ep = { id: newId(), title: '', content: '', created: now, timestamp: now };
+            const tag = currentTagFilter !== 'all' ? currentTagFilter : '';
+            const ep = { id: newId(), title: '', content: '', tag, created: now, timestamp: now };
             note.episodes.push(ep);
             openEpisode(ep.id);
             document.getElementById('note-title').focus();
@@ -1689,6 +1972,10 @@
             if (!ep) return;
             currentEpisodeId = episodeId;
             document.getElementById('editor-file-name').textContent = note.title;
+            showEpisodeTag(ep.tag || '');
+            document.getElementById('episode-date').textContent = capitalize(new Date(ep.created || ep.timestamp)
+                .toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+            setEditorStatus('');
             document.getElementById('note-title').value = ep.title;
             document.getElementById('note-content').innerHTML = ep.content || '<p><br></p>';
             document.execCommand('defaultParagraphSeparator', false, 'p');
@@ -1714,6 +2001,7 @@
 
         // Back to the cards — auto-saves; an episode left empty is dropped
         function closeEditor() {
+            toggleFocusMode(false);
             clearTimeout(autoSaveTimer);
             const note = getCurrentNote();
             const ep = getCurrentEpisode();
@@ -1744,6 +2032,7 @@
             clearTimeout(autoSaveTimer);
             flushCurrentEpisode();
             saveNotes();
+            setEditorStatus('Enregistré');
             showToast('Épisode enregistré !');
         }
 
@@ -1770,6 +2059,7 @@
         function deleteCurrentEpisode() {
             if (!currentEpisodeId) return;
             if (!confirm('Supprimer cet épisode ?')) return;
+            toggleFocusMode(false);
             clearTimeout(autoSaveTimer);
             removeEpisode(currentEpisodeId);
             currentEpisodeId = null;
@@ -1799,19 +2089,70 @@
             document.getElementById('note-content').focus();
         }
 
+        // Footer: words, book pages and time read aloud
         function updateWordCount() {
             const words = countWords(document.getElementById('note-content').textContent || '');
             const el = document.getElementById('word-count');
-            if (el) el.textContent = words ? `${words} mot${words > 1 ? 's' : ''}` : '';
+            if (el) el.textContent = words ? [plural(words, 'mot'), `${estimatePages(words)} de livre`, estimateMinutes(words)].join('  ·  ') : '';
         }
+
+        function capitalize(str) {
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        function setEditorStatus(text) {
+            document.getElementById('editor-status').textContent = text;
+        }
+
+        function showEpisodeTag(tag) {
+            const select = document.getElementById('episode-tag');
+            select.value = tag;
+            select.className = `tag-chip tag-select${tag ? ' tag-' + tag : ''}`;
+        }
+
+        // Changing the tag is saved right away
+        function setCurrentEpisodeTag(tag) {
+            const note = getCurrentNote();
+            const ep = getCurrentEpisode();
+            if (!note || !ep) return;
+            showEpisodeTag(tag);
+            ep.tag = tag;
+            ep.timestamp = note.timestamp = Date.now();
+            saveNotesLocal();
+            pendingGistSync = true;
+            setEditorStatus('Enregistré');
+        }
+
+        // Focus mode: hides everything but the text (and goes full screen where the browser allows it)
+        function toggleFocusMode(force) {
+            const on = typeof force === 'boolean' ? force : !document.body.classList.contains('focus-mode');
+            if (on === document.body.classList.contains('focus-mode')) return;
+            document.body.classList.toggle('focus-mode', on);
+            document.getElementById('focus-btn-label').textContent = on ? 'Quitter' : 'Concentration';
+            try {
+                if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(() => {});
+                } else if (!on && document.fullscreenElement) {
+                    document.exitFullscreen().catch(() => {});
+                }
+            } catch { /* full screen not available: the focus layout alone is enough */ }
+            if (on) document.getElementById('note-content').focus();
+        }
+
+        // Leaving full screen with Échap also leaves focus mode
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement) toggleFocusMode(false);
+        });
 
         function scheduleAutoSave() {
             clearTimeout(autoSaveTimer);
+            if (currentEpisodeId) setEditorStatus('Modification…');
             autoSaveTimer = setTimeout(() => {
                 if (flushCurrentEpisode()) {
                     saveNotesLocal();
                     pendingGistSync = true;
                 }
+                if (currentEpisodeId) setEditorStatus('Enregistré');
             }, 2000);
         }
 
@@ -1932,7 +2273,7 @@
 
                 return `
                     <div class="note-card" onclick="openBook('${book.id}')">
-                        <button class="note-card-delete" onclick="event.stopPropagation(); deleteBook('${book.id}')">🗑️</button>
+                        <button class="note-card-delete" aria-label="Supprimer le livre" onclick="event.stopPropagation(); deleteBook('${book.id}')"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button>
                         <div class="note-card-title">${escapeHTML(book.title)}</div>
                         <div class="note-card-preview">${pages} page${pages > 1 ? 's' : ''}</div>
                         <div class="note-card-date">${date}</div>
@@ -2065,7 +2406,7 @@
             const content = document.getElementById('book-page-content');
             const mirror = document.getElementById('book-page-mirror');
             const pageHeight = getBookPageHeight();
-            const bg = `repeating-linear-gradient(to bottom, #FFFFFF 0, #FFFFFF ${pageHeight - 10}px, #E8E8E8 ${pageHeight - 10}px, #E8E8E8 ${pageHeight}px)`;
+            const bg = `repeating-linear-gradient(to bottom, var(--surface) 0, var(--surface) ${pageHeight - 10}px, var(--page-line) ${pageHeight - 10}px, var(--page-line) ${pageHeight}px)`;
             content.style.backgroundImage = bg;
             content.style.backgroundSize = `100% ${pageHeight}px`;
             if (mirror) {
@@ -2208,6 +2549,7 @@
 
             // Escape closes any open modal
             if (e.key === 'Escape') {
+                toggleFocusMode(false);
                 closeSyncModal();
                 closeNewNoteModal();
                 closeNewBookModal();
@@ -2238,6 +2580,12 @@
             }
 
             // Formatting shortcuts (note editor)
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && currentEpisodeId && e.key.toLowerCase() === 'f') {
+                e.preventDefault();
+                toggleFocusMode();
+                return;
+            }
+
             if ((e.ctrlKey || e.metaKey) && currentEpisodeId) {
                 if (e.key === 'b') {
                     e.preventDefault();

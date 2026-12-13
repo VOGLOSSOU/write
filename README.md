@@ -53,6 +53,12 @@ Au démarrage de l'app, le contenu local et le Gist sont fusionnés automatiquem
 - La barre de recherche filtre les cartes du fichier (titre et texte, sans tenir compte des accents) et surligne le passage trouvé.
 - Tri : plus récents d'abord, ou ordre d'écriture.
 - Le nom du fichier se modifie directement en haut de la grille.
+- Chaque épisode peut porter une **étiquette** (Livre, Podcast, Pensée) ; des filtres en haut de la grille n'affichent qu'un type.
+- **Estimations** : ~250 mots par page de livre, ~150 mots par minute à l'oral (affichées sur les cartes, en haut du fichier et en bas de l'éditeur).
+- **Mode concentration** (bouton ou Ctrl+Maj+F, Échap pour sortir) : plein écran, il ne reste que le texte.
+
+### Apparence
+Thème « Encre & papier » (fond papier, encre, accent bleu, texte en Literata). Le **mode sombre** s'active automatiquement selon le réglage de l'appareil.
 
 Les anciens fichiers (un seul long texte) sont découpés automatiquement en cartes au premier lancement : chaque titre H1 ou ligne entièrement en gras commence un épisode (les H2 restent à l'intérieur ; un texte sans H1 ni gras est découpé sur ses H2). Le texte d'origine est conservé : un lien en bas de la grille permet de le récupérer dans une carte.
 
@@ -67,6 +73,7 @@ Les anciens fichiers (un seul long texte) sont découpés automatiquement en car
 | Ctrl+I | Italique |
 | Ctrl+L | Liste à puces |
 | Ctrl+Q | Citation |
+| Ctrl+Maj+F | Mode concentration |
 | Échap | Fermer les modals |
 
 ### PWA
