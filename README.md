@@ -47,10 +47,14 @@ Au démarrage de l'app, le contenu local et le Gist sont fusionnés automatiquem
 - Compteur de mots en temps réel
 - Toolbar collante (reste visible en scrollant)
 
-### Épisodes et sommaire
-Pour garder lisibles les longs fichiers thématiques :
-- **+ Épisode** ajoute à la fin de la note un séparateur, un titre et la date du jour. Tu choisis le style du titre (grand titre, sous-titre ou texte en gras) ; l'app retient le dernier choix.
-- **☰ Sommaire** liste tous les titres de la note (H1, H2 et lignes entièrement en gras, y compris dans les anciennes notes). Un clic sur un titre y emmène directement. Sur grand écran, le sommaire reste ouvert à côté du texte.
+### Fichiers et épisodes
+- Un **fichier** = un thème. Il s'ouvre sur une grille de **cartes**, une par épisode (titre, date, début du texte, nombre de mots).
+- Un clic sur une carte ouvre l'épisode seul dans l'éditeur ; **+** crée un nouvel épisode. Un épisode laissé vide est supprimé en revenant aux cartes.
+- La barre de recherche filtre les cartes du fichier (titre et texte, sans tenir compte des accents) et surligne le passage trouvé.
+- Tri : plus récents d'abord, ou ordre d'écriture.
+- Le nom du fichier se modifie directement en haut de la grille.
+
+Les anciens fichiers (un seul long texte) sont découpés automatiquement en cartes au premier lancement : chaque titre H1 ou ligne entièrement en gras commence un épisode (les H2 restent à l'intérieur ; un texte sans H1 ni gras est découpé sur ses H2). Le texte d'origine est conservé : un lien en bas de la grille permet de le récupérer dans une carte.
 
 ### Raccourcis clavier
 
@@ -63,8 +67,6 @@ Pour garder lisibles les longs fichiers thématiques :
 | Ctrl+I | Italique |
 | Ctrl+L | Liste à puces |
 | Ctrl+Q | Citation |
-| Ctrl+E | Nouvel épisode (dernier style de titre utilisé) |
-| Ctrl+O | Ouvrir / fermer le sommaire |
 | Échap | Fermer les modals |
 
 ### PWA
