@@ -58,7 +58,9 @@ Au démarrage de l'app, le contenu local et le Gist sont fusionnés automatiquem
 - **Mode concentration** (bouton ou Ctrl+Maj+F, Échap pour sortir) : plein écran, il ne reste que le texte.
 
 ### Apparence
-Thème « Encre & papier » (fond papier, encre, accent bleu, texte en Literata). Le **mode sombre** s'active automatiquement selon le réglage de l'appareil.
+Thème « Encre & papier » (fond papier, encre, accent bleu, texte en Literata). Le thème se choisit en haut à droite : **Clair**, **Sombre** ou **Auto** (suit le réglage de l'appareil, par défaut).
+
+L'accueil affiche un résumé (fichiers, épisodes, mots), les fichiers et livres en grille, et une recherche (nom du fichier ou titre d'un épisode).
 
 Les anciens fichiers (un seul long texte) sont découpés automatiquement en cartes au premier lancement : chaque titre H1 ou ligne entièrement en gras commence un épisode (les H2 restent à l'intérieur ; un texte sans H1 ni gras est découpé sur ses H2). Le texte d'origine est conservé : un lien en bas de la grille permet de le récupérer dans une carte.
 
