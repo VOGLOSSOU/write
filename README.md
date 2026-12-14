@@ -55,6 +55,8 @@ Au démarrage de l'app, le contenu local et le Gist sont fusionnés automatiquem
 - Le nom du fichier se modifie directement en haut de la grille.
 - Chaque épisode peut porter une **étiquette** (Livre, Podcast, Pensée) ; des filtres en haut de la grille n'affichent qu'un type.
 - **Estimations** : ~250 mots par page de livre, ~150 mots par minute à l'oral (affichées sur les cartes, en haut du fichier et en bas de l'éditeur).
+- **Historique** (bouton dans l'éditeur) : anciennes versions de l'épisode, gardées sur l'appareil (à l'ouverture, toutes les 10 min d'écriture, avant un gros remplacement) et retrouvables dans l'historique du Gist GitHub. Un clic restaure une version ; le texte actuel reste dans l'historique.
+- **Collage protégé** : le collage garde les paragraphes et s'annule avec Ctrl+Z. Si un collage (ou une frappe) remplace 30 mots ou plus, un bouton « Annuler » permet de tout remettre.
 - **Mode concentration** (bouton ou Ctrl+Maj+F, Échap pour sortir) : plein écran, il ne reste que le texte.
 
 ### Apparence

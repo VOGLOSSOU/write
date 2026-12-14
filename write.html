@@ -1029,6 +1029,84 @@
 
         .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+        .toast { display: flex; align-items: center; gap: 16px; }
+        .toast.show.has-action { pointer-events: auto; }
+
+        .toast-action {
+            background: none;
+            border: none;
+            color: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            cursor: pointer;
+            padding: 6px 0;
+        }
+
+        /* ── History modal ── */
+        .modal.history-modal { max-width: 900px; }
+
+        .history-layout {
+            display: grid;
+            grid-template-columns: 260px minmax(0, 1fr);
+            gap: 16px;
+            height: min(56vh, 520px);
+            margin-bottom: 12px;
+        }
+
+        .history-list {
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding-right: 4px;
+        }
+
+        .history-item {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            text-align: left;
+            padding: 10px 12px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .history-item:hover { background: var(--hover); }
+        .history-item.active { background: var(--hover); border-color: var(--line); }
+        .history-item-date { font-size: 14px; font-weight: 600; color: var(--text); }
+        .history-item-meta { font-size: 12px; color: var(--muted); }
+
+        .history-empty { font-size: 14px; color: var(--muted); line-height: 1.6; padding: 12px; }
+
+        .history-preview {
+            overflow-y: auto;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--bg);
+            padding: 20px 24px;
+            font-family: var(--serif);
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+        .history-preview:empty::before { content: 'Aperçu de la version choisie'; color: var(--muted); font-family: var(--sans); font-size: 14px; }
+        .history-preview h3 { font-size: 22px; margin-bottom: 12px; }
+        .history-preview p { margin-bottom: 0.9em; }
+        .history-preview h1, .history-preview h2 { font-size: 1.2em; margin: 1em 0 0.4em; }
+        .history-preview ul, .history-preview ol { padding-left: 1.4em; margin-bottom: 0.9em; }
+
+        .modal-buttons button:disabled { opacity: 0.4; cursor: default; }
+        .modal-buttons .history-gist-btn { margin-right: auto; }
+
+        @media (max-width: 768px) {
+            .history-layout { grid-template-columns: 1fr; grid-template-rows: 150px minmax(0, 1fr); height: 62vh; }
+            .modal-buttons { flex-wrap: wrap; }
+        }
+
         /* ── Book editor ── */
         .book-stage {
             display: flex;
@@ -1301,6 +1379,7 @@
             <button onclick="insertList()" title="Liste à puces (Ctrl+L)">Liste</button>
             <button onclick="insertBlockquote()" title="Citation (Ctrl+Q)">Citation</button>
             <div class="toolbar-divider"></div>
+            <button onclick="openHistory()" title="Anciennes versions de l'épisode">Historique</button>
             <button class="danger" onclick="deleteCurrentEpisode()" title="Supprimer l'épisode">Supprimer</button>
         </div>
         <div class="editor-page">
@@ -1404,6 +1483,24 @@
                 <button id="disconnect-btn" class="danger" onclick="disconnectGithub()" style="display:none;">Déconnecter</button>
                 <button onclick="closeSyncModal()">Annuler</button>
                 <button class="primary" onclick="connectGithub()">Connecter</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Episode history -->
+    <div class="modal-overlay" id="history-modal">
+        <div class="modal history-modal">
+            <h2>Historique de l'épisode</h2>
+            <p class="modal-text">Choisis une ancienne version pour la voir, puis restaure-la si besoin. Le texte actuel est gardé dans l'historique.</p>
+            <div class="history-layout">
+                <div class="history-list" id="history-list"></div>
+                <div class="history-preview" id="history-preview"></div>
+            </div>
+            <p class="modal-message" id="history-status"></p>
+            <div class="modal-buttons">
+                <button id="history-gist-btn" class="history-gist-btn" onclick="loadGistHistory()">Chercher dans GitHub</button>
+                <button onclick="closeHistory()">Fermer</button>
+                <button id="history-restore-btn" class="primary" onclick="restoreHistoryVersion()" disabled>Restaurer cette version</button>
             </div>
         </div>
     </div>
@@ -2219,6 +2316,7 @@
             document.execCommand('defaultParagraphSeparator', false, 'p');
             showNotesView('editor');
             updateWordCount();
+            if (ep.content) saveHistorySnapshot(currentNoteId, ep.id, ep.title, ep.content, 'À l\u2019ouverture', true);
         }
 
         // Copy the editor into the open episode. Returns true if anything changed,
@@ -2389,6 +2487,7 @@
                 if (flushCurrentEpisode()) {
                     saveNotesLocal();
                     pendingGistSync = true;
+                    snapshotCurrentEpisode('Pendant l\u2019écriture', false);
                 }
                 if (currentEpisodeId) setEditorStatus('Enregistré');
             }, 2000);
@@ -2412,15 +2511,229 @@
             saveFileTitle();
         });
 
-        // Show toast
-        function showToast(message) {
+        // Show toast — optionally with an action button (e.g. "Annuler")
+        let toastTimer = null;
+        function showToast(message, opts = {}) {
             const toast = document.getElementById('toast');
-            toast.textContent = message;
+            toast.innerHTML = '';
+            const label = document.createElement('span');
+            label.textContent = message;
+            toast.appendChild(label);
+            if (opts.action) {
+                const btn = document.createElement('button');
+                btn.className = 'toast-action';
+                btn.textContent = opts.action;
+                btn.onclick = () => {
+                    toast.classList.remove('show');
+                    opts.onAction();
+                };
+                toast.appendChild(btn);
+            }
+            toast.classList.toggle('has-action', !!opts.action);
             toast.classList.add('show');
-            setTimeout(() => {
-                toast.classList.remove('show');
-            }, 3000);
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), opts.duration || 3000);
         }
+
+        // ── Episode history ─────────────────────────────────────────────
+        // Two sources of past versions of an episode:
+        //  - local snapshots in IndexedDB: taken when an episode is opened, at
+        //    most every 10 minutes while writing, before a big replacement and
+        //    before a restore (kept: the last HISTORY_MAX per episode);
+        //  - the GitHub Gist's own revision history, read on demand, a few
+        //    revisions at a time (each revision is the whole notes file).
+
+        const HISTORY_DB = 'write-history';
+        const HISTORY_MAX = 50;
+        const HISTORY_EVERY_MS = 10 * 60 * 1000;
+        const GIST_REVISIONS_PER_LOAD = 10;
+        let historyDbPromise = null;
+        let historyState = null;
+
+        function openHistoryDb() {
+            if (!historyDbPromise) {
+                historyDbPromise = new Promise((resolve, reject) => {
+                    const req = indexedDB.open(HISTORY_DB, 1);
+                    req.onupgradeneeded = () => {
+                        const store = req.result.createObjectStore('snapshots', { keyPath: 'id', autoIncrement: true });
+                        store.createIndex('episodeId', 'episodeId');
+                    };
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                });
+            }
+            return historyDbPromise;
+        }
+
+        async function getLocalSnapshots(episodeId) {
+            try {
+                const db = await openHistoryDb();
+                return await new Promise((resolve, reject) => {
+                    const req = db.transaction('snapshots').objectStore('snapshots').index('episodeId').getAll(episodeId);
+                    req.onsuccess = () => resolve(req.result.sort((a, b) => a.t - b.t));
+                    req.onerror = () => reject(req.error);
+                });
+            } catch {
+                return [];
+            }
+        }
+
+        // Save a snapshot unless it's identical to the last one, or (when not
+        // forced) the last one is less than HISTORY_EVERY_MS old.
+        async function saveHistorySnapshot(noteId, episodeId, title, content, reason, force) {
+            if (!episodeId || !stripHTML(content || '').trim()) return;
+            try {
+                const existing = await getLocalSnapshots(episodeId);
+                const last = existing[existing.length - 1];
+                if (last && last.content === content) return;
+                if (!force && last && Date.now() - last.t < HISTORY_EVERY_MS) return;
+                const db = await openHistoryDb();
+                const tx = db.transaction('snapshots', 'readwrite');
+                const store = tx.objectStore('snapshots');
+                store.add({ noteId, episodeId, title, content, reason, t: Date.now() });
+                // Keep only the most recent HISTORY_MAX
+                existing.slice(0, Math.max(0, existing.length + 1 - HISTORY_MAX)).forEach(s => store.delete(s.id));
+            } catch { /* no IndexedDB (private browsing…): history just stays empty */ }
+        }
+
+        function snapshotCurrentEpisode(reason, force) {
+            const ep = getCurrentEpisode();
+            if (!ep) return;
+            saveHistorySnapshot(currentNoteId, ep.id,
+                document.getElementById('note-title').value.trim(),
+                document.getElementById('note-content').innerHTML, reason, force);
+        }
+
+        function historyTime(t) {
+            const d = new Date(t);
+            return `${relativeDate(t)}${Date.now() - t < 7 * 86400000 ? '' : ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
+        }
+
+        async function openHistory() {
+            const ep = getCurrentEpisode();
+            if (!ep) return;
+            // The current text is the reference: save it so it can be come back to
+            flushCurrentEpisode();
+            saveNotesLocal();
+            historyState = { noteId: currentNoteId, episodeId: ep.id, title: ep.title, versions: [], selected: null, gist: null };
+            document.getElementById('history-modal').classList.add('active');
+            document.getElementById('history-preview').innerHTML = '';
+            document.getElementById('history-restore-btn').disabled = true;
+            const gistBtn = document.getElementById('history-gist-btn');
+            gistBtn.style.display = getSyncConfig().token && getSyncConfig().gistId ? '' : 'none';
+            gistBtn.disabled = false;
+            gistBtn.textContent = 'Chercher dans GitHub';
+            document.getElementById('history-status').textContent = '';
+
+            const snaps = await getLocalSnapshots(ep.id);
+            for (const s of snaps) addHistoryVersion({ t: s.t, title: s.title, content: s.content, source: s.reason || 'Sur cet appareil' });
+            renderHistoryList();
+        }
+
+        function closeHistory() {
+            document.getElementById('history-modal').classList.remove('active');
+            historyState = null;
+        }
+
+        // Add a version unless the same text is already listed (or is the current text)
+        function addHistoryVersion(v) {
+            const ep = getCurrentEpisode();
+            if (!historyState || !ep) return false;
+            if (v.content === ep.content) return false;
+            if (historyState.versions.some(x => x.content === v.content)) return false;
+            historyState.versions.push(v);
+            return true;
+        }
+
+        function renderHistoryList() {
+            const list = document.getElementById('history-list');
+            if (!historyState) return;
+            const versions = [...historyState.versions].sort((a, b) => b.t - a.t);
+            if (!versions.length) {
+                list.innerHTML = `<div class="history-empty">Aucune ancienne version pour l'instant.${document.getElementById('history-gist-btn').style.display === 'none' ? '' : '<br>Essaie « Chercher dans GitHub ».'}</div>`;
+                return;
+            }
+            list.innerHTML = versions.map(v => {
+                const i = historyState.versions.indexOf(v);
+                const words = countWords(stripHTML(v.content));
+                return `<button class="history-item ${historyState.selected === i ? 'active' : ''}" onclick="selectHistoryVersion(${i})">
+                    <span class="history-item-date">${historyTime(v.t)}</span>
+                    <span class="history-item-meta">${plural(words, 'mot')} · ${escapeHTML(v.source)}</span>
+                </button>`;
+            }).join('');
+        }
+
+        function selectHistoryVersion(i) {
+            if (!historyState) return;
+            historyState.selected = i;
+            const v = historyState.versions[i];
+            document.getElementById('history-preview').innerHTML =
+                `<h3>${escapeHTML(v.title || 'Sans titre')}</h3>${v.content}`;
+            document.getElementById('history-preview').scrollTop = 0;
+            document.getElementById('history-restore-btn').disabled = false;
+            renderHistoryList();
+        }
+
+        // Read the next few Gist revisions and keep the versions of this episode found in them
+        async function loadGistHistory() {
+            const { token, gistId } = getSyncConfig();
+            if (!historyState || !token || !gistId) return;
+            const state = historyState;
+            const btn = document.getElementById('history-gist-btn');
+            const status = document.getElementById('history-status');
+            const headers = { 'Authorization': `Bearer ${token}`, 'X-GitHub-Api-Version': '2022-11-28' };
+            btn.disabled = true;
+            try {
+                if (!state.gist) {
+                    status.textContent = 'Lecture de l’historique GitHub…';
+                    const res = await fetch(`https://api.github.com/gists/${gistId}/commits?per_page=100`, { headers });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    state.gist = { commits: await res.json(), next: 0 };
+                }
+                const batch = state.gist.commits.slice(state.gist.next, state.gist.next + GIST_REVISIONS_PER_LOAD);
+                let found = 0;
+                for (const [k, c] of batch.entries()) {
+                    if (historyState !== state) return;
+                    status.textContent = `Lecture des versions GitHub… ${state.gist.next + k + 1} / ${state.gist.commits.length}`;
+                    const res = await fetch(`https://api.github.com/gists/${gistId}/${c.version}`, { headers });
+                    if (!res.ok) continue;
+                    const file = (await res.json()).files[GIST_FILE];
+                    if (!file) continue;
+                    const raw = file.truncated ? await (await fetch(file.raw_url)).text() : file.content;
+                    const data = JSON.parse(raw);
+                    const list = Array.isArray(data) ? [] : (data.notes || []);
+                    const note = list.find(n => n.id === state.noteId);
+                    const ep = note && (note.episodes || []).find(e => e.id === state.episodeId);
+                    if (ep && addHistoryVersion({ t: new Date(c.committed_at).getTime(), title: ep.title, content: ep.content, source: 'GitHub' })) found++;
+                }
+                state.gist.next += batch.length;
+                const more = state.gist.next < state.gist.commits.length;
+                status.textContent = `${found ? plural(found, 'version') + ' trouvée' + (found > 1 ? 's' : '') : 'Aucune nouvelle version'} dans GitHub${more ? '' : ' (tout l’historique récent a été lu)'}.`;
+                btn.textContent = 'Chercher plus loin';
+                btn.disabled = !more;
+                renderHistoryList();
+            } catch (err) {
+                status.textContent = `GitHub : ${err.message}`;
+                btn.disabled = false;
+            }
+        }
+
+        // Put the selected version back in the editor (the current text goes to the history first)
+        function restoreHistoryVersion() {
+            if (!historyState || historyState.selected === null) return;
+            const v = historyState.versions[historyState.selected];
+            snapshotCurrentEpisode('Avant une restauration', true);
+            if (v.title) document.getElementById('note-title').value = v.title;
+            const editor = document.getElementById('note-content');
+            editor.innerHTML = v.content || '<p><br></p>';
+            closeHistory();
+            updateWordCount();
+            clearTimeout(autoSaveTimer);
+            if (flushCurrentEpisode()) saveNotes();
+            setEditorStatus('Enregistré');
+            showToast('Version restaurée');
+        }
+
 
         // Enter in a heading → new paragraph instead of another heading
         document.getElementById('note-content').addEventListener('keydown', (e) => {
@@ -2465,10 +2778,21 @@
             sel.addRange(range);
         });
 
-        // Handle paste
-        document.getElementById('note-content').addEventListener('paste', (e) => {
-            e.preventDefault();
-            const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+        // ── Paste & big replacements ─────────────────────────────────────
+        // Paste always inserts plain text, through execCommand('insertText')
+        // so the browser keeps its undo history (Ctrl+Z works) and line breaks
+        // become paragraphs. When a paste, a keystroke or a cut replaces a
+        // large selection (BIG_REPLACE_WORDS words or more), the text from
+        // just before is kept: a toast offers to put it back, and for an
+        // episode it is also saved in the history.
+
+        const BIG_REPLACE_WORDS = 30;
+        let replaceSnapshot = null;
+
+        function insertPlainText(text) {
+            text = text.replace(/\r\n?/g, '\n').replace(/\n{2,}/g, '\n');
+            if (document.execCommand('insertText', false, text)) return;
+            // Fallback for browsers without insertText (no undo there)
             const selection = window.getSelection();
             if (!selection.rangeCount) return;
             const range = selection.getRangeAt(0);
@@ -2476,10 +2800,78 @@
             const textNode = document.createTextNode(text);
             range.insertNode(textNode);
             range.setStartAfter(textNode);
-            range.setEndAfter(textNode);
+            range.collapse(true);
             selection.removeAllRanges();
             selection.addRange(range);
-        });
+        }
+
+        // If a large part of the editor is selected, remember the editor as it is now
+        function snapshotIfBigSelection(editor) {
+            const sel = window.getSelection();
+            if (!sel.rangeCount || sel.isCollapsed || !editor.contains(sel.anchorNode)) return false;
+            const words = countWords(sel.toString());
+            if (words < BIG_REPLACE_WORDS) return false;
+            replaceSnapshot = {
+                editorId: editor.id,
+                html: editor.innerHTML,
+                words,
+                episodeId: editor.id === 'note-content' ? currentEpisodeId : null,
+                bookId: editor.id === 'book-page-content' ? currentBookId : null
+            };
+            if (replaceSnapshot.episodeId) {
+                saveHistorySnapshot(currentNoteId, replaceSnapshot.episodeId,
+                    document.getElementById('note-title').value.trim(), replaceSnapshot.html, 'Avant un remplacement', true);
+            }
+            return true;
+        }
+
+        function offerUndoReplace() {
+            const snap = replaceSnapshot;
+            replaceSnapshot = null;
+            if (!snap) return;
+            showToast(`${plural(snap.words, 'mot')} remplacé${snap.words > 1 ? 's' : ''}`, {
+                action: 'Annuler',
+                duration: 12000,
+                onAction: () => restoreReplaceSnapshot(snap)
+            });
+        }
+
+        function restoreReplaceSnapshot(snap) {
+            if (snap.episodeId && snap.episodeId !== currentEpisodeId) return;
+            if (snap.bookId && snap.bookId !== currentBookId) return;
+            const editor = document.getElementById(snap.editorId);
+            editor.innerHTML = snap.html;
+            editor.dispatchEvent(new Event('input'));
+            showToast('Texte remis comme avant');
+        }
+
+        function guardEditor(editor) {
+            let offerPending = false;
+
+            editor.addEventListener('paste', (e) => {
+                e.preventDefault();
+                const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+                const big = snapshotIfBigSelection(editor);
+                insertPlainText(text);
+                if (big) offerUndoReplace();
+            });
+
+            // Typing, deleting or cutting over a big selection
+            editor.addEventListener('beforeinput', (e) => {
+                const type = e.inputType || '';
+                if (type === 'insertFromPaste' || type.startsWith('history')) return;
+                if (snapshotIfBigSelection(editor)) offerPending = true;
+            });
+
+            editor.addEventListener('input', () => {
+                if (offerPending) {
+                    offerPending = false;
+                    offerUndoReplace();
+                }
+            });
+        }
+
+        guardEditor(document.getElementById('note-content'));
 
         // ── Books (paginated writing mode) ─────────────────────────────
 
@@ -2751,20 +3143,7 @@
             syncBookMirror();
         });
 
-        document.getElementById('book-page-content').addEventListener('paste', (e) => {
-            e.preventDefault();
-            const text = (e.clipboardData || window.clipboardData).getData('text/plain');
-            const selection = window.getSelection();
-            if (!selection.rangeCount) return;
-            const range = selection.getRangeAt(0);
-            range.deleteContents();
-            const textNode = document.createTextNode(text);
-            range.insertNode(textNode);
-            range.setStartAfter(textNode);
-            range.setEndAfter(textNode);
-            selection.removeAllRanges();
-            selection.addRange(range);
-        });
+        guardEditor(document.getElementById('book-page-content'));
 
         let bookResizeTimer = null;
         window.addEventListener('resize', () => {
@@ -2791,6 +3170,7 @@
             // Escape closes any open modal
             if (e.key === 'Escape') {
                 toggleFocusMode(false);
+                closeHistory();
                 closeSyncModal();
                 closeNewNoteModal();
                 closeNewBookModal();
