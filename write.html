@@ -1605,12 +1605,19 @@
             const btn = document.getElementById('header-sync-btn');
             if (!btn) return;
             btn.className = 'header-sync-btn' + (state === 'synced' ? ' synced' : state === 'error' ? ' error' : '');
-            btn.textContent = state === 'syncing' ? 'sync...' : state === 'synced' ? '✓ GitHub' : state === 'error' ? '✗ GitHub' : 'GitHub';
+            btn.textContent = state === 'syncing' ? 'sync...' : state === 'synced' ? '✓ GitHub'
+                : state === 'error' ? '✗ GitHub' : state === 'offline' ? 'Hors ligne' : 'GitHub';
+            btn.title = state === 'offline' ? 'Pas de réseau : tes écrits sont gardés sur cet appareil et partiront dès le retour du réseau' : '';
         }
 
+        // Send everything to the Gist. Returns true if it worked.
         async function pushToGist() {
             const { token, gistId } = getSyncConfig();
-            if (!token) return;
+            if (!token) return false;
+            if (!navigator.onLine) {
+                setSyncStatus('offline');
+                return false;
+            }
             setSyncStatus('syncing');
             try {
                 const url = gistId
@@ -1635,9 +1642,15 @@
                 const data = await res.json();
                 if (!gistId) localStorage.setItem('gist-id', data.id);
                 setSyncStatus('synced');
+                return true;
             } catch (err) {
-                setSyncStatus('error');
-                showToast('Sync GitHub : ' + err.message);
+                if (!navigator.onLine) {
+                    setSyncStatus('offline');
+                } else {
+                    setSyncStatus('error');
+                    showToast('Sync GitHub : ' + err.message);
+                }
+                return false;
             }
         }
 
@@ -1739,6 +1752,15 @@
         }
         // ────────────────────────────────────────────────────────────
 
+        // True if the local list has an item the remote one lacks, or a more recent version of one
+        function hasNewerItems(local, remote) {
+            const byId = new Map(remote.map(item => [item.id, item]));
+            return local.some(l => {
+                const r = byId.get(l.id);
+                return !r || l.timestamp > r.timestamp;
+            });
+        }
+
         // Merge a remote list into a local list, keeping the most recently modified version of each item
         function mergeById(local, remote) {
             const map = new Map(local.map(item => [item.id, item]));
@@ -1757,21 +1779,36 @@
             if (savedBooks) books = JSON.parse(savedBooks);
             migrateNotes();
             renderNotesList();
-            setSyncStatus(getSyncConfig().token ? 'synced' : 'none');
+            setSyncStatus(!getSyncConfig().token ? 'none' : navigator.onLine ? 'synced' : 'offline');
 
-            if (getSyncConfig().token) {
-                const remote = await pullFromGist();
-                if (remote) {
-                    notes = mergeById(notes, remote.notes);
-                    books = mergeById(books, remote.books);
-                    migrateNotes();
-                    saveNotesLocal();
-                    saveBooksLocal();
-                    renderNotesList();
-                    if (currentMode === 'books') renderBooksList();
-                    setSyncStatus('synced');
-                }
+            await syncWithGist();
+        }
+
+        // Two-way sync: fetch the Gist, keep the newest version of each file and
+        // book, then send back whatever this device has that the Gist lacks
+        // (written offline, or never sent). Used at startup and when the
+        // network comes back.
+        async function syncWithGist() {
+            if (!getSyncConfig().token || !navigator.onLine) return;
+            // Save what's being typed first, so it takes part in the merge
+            if (currentEpisodeId && flushCurrentEpisode()) saveNotesLocal();
+            const remote = await pullFromGist();
+            if (!remote) return;
+            const unsent = pendingGistSync || hasNewerItems(notes, remote.notes) || hasNewerItems(books, remote.books);
+            notes = mergeById(notes, remote.notes);
+            books = mergeById(books, remote.books);
+            migrateNotes();
+            saveNotesLocal();
+            saveBooksLocal();
+            // Refresh the screen that's showing, unless something is being edited
+            if (!currentNoteId && !currentBookId) {
+                renderNotesList();
+                if (currentMode === 'books') renderBooksList();
+            } else if (currentNoteId && !currentEpisodeId) {
+                renderEpisodes();
             }
+            setSyncStatus('synced');
+            if (unsent) pushPending();
         }
 
         // Save to localStorage only (used internally)
@@ -1782,7 +1819,7 @@
         // Save notes to localStorage + push to gist
         function saveNotes() {
             saveNotesLocal();
-            if (getSyncConfig().token) pushToGist();
+            if (getSyncConfig().token) pushPending();
         }
 
         // Save to localStorage only (used internally)
@@ -1793,7 +1830,7 @@
         // Save books to localStorage + push to gist
         function saveBooks() {
             saveBooksLocal();
-            if (getSyncConfig().token) pushToGist();
+            if (getSyncConfig().token) pushPending();
         }
 
         // Switch between the Notes list and the Books list
@@ -2562,10 +2599,28 @@
             }, 2000);
         }
 
+        // Push now; if it fails (no network…), it stays pending and is retried
+        // by the 30 s loop and as soon as the network comes back.
+        // Edits made during the push set the flag again and are sent next time.
+        async function pushPending() {
+            pendingGistSync = false;
+            const ok = await pushToGist();
+            if (!ok) pendingGistSync = true;
+            return ok;
+        }
+
+        window.addEventListener('online', () => {
+            if (getSyncConfig().token) syncWithGist();
+        });
+
+        window.addEventListener('offline', () => {
+            if (getSyncConfig().token) setSyncStatus('offline');
+        });
+
         // Sync vers Gist toutes les 30s si des changements sont en attente
         setInterval(() => {
             if (getSyncConfig().token && pendingGistSync) {
-                pushToGist().then(() => { pendingGistSync = false; });
+                pushPending();
             }
         }, 30000);
 

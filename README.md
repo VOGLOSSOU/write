@@ -24,6 +24,11 @@ Quand tu écris :
 
 Au démarrage de l'app, le contenu local et le Gist sont fusionnés automatiquement — la version la plus récente de chaque note gagne.
 
+### Hors ligne
+- L'app s'ouvre sans réseau (copie gardée par le service worker) et tout ce qui est écrit est enregistré sur l'appareil.
+- Le bouton GitHub affiche « Hors ligne » ; les changements restent en attente (un envoi raté n'est jamais considéré comme fait).
+- Au retour du réseau, et à chaque ouverture de l'app : l'app récupère le Gist, garde la version la plus récente de chaque fichier, puis renvoie ce que le Gist n'a pas encore.
+
 ### Configurer la sync GitHub Gist
 
 1. Va sur `github.com/settings/tokens` → **Tokens (classic)**
