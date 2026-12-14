@@ -255,6 +255,46 @@
 
         .home-bar .search-box { flex: 0 1 360px; min-width: 220px; }
 
+        /* "Install Write" banner */
+        .install-banner {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 16px 16px 20px;
+            margin-bottom: 24px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .install-banner[hidden] { display: none; }
+
+        .install-icon { width: 28px; height: 28px; color: var(--accent); flex-shrink: 0; }
+
+        .install-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+        .install-text strong { font-size: 15px; }
+        .install-text span { font-size: 13px; color: var(--muted); line-height: 1.45; }
+
+        .install-close {
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+        }
+
+        .install-close:hover { background: var(--hover); color: var(--text); }
+
+        .install-steps { padding-left: 1.3em; margin-bottom: 22px; line-height: 1.7; font-size: 15px; }
+        .install-steps li { margin-bottom: 6px; }
+
         /* File / book cards on the home page */
         .files-grid {
             display: grid;
@@ -1204,6 +1244,9 @@
             .home-greeting { font-size: 30px; }
             .home-stats { margin-bottom: 20px; }
             .home-bar .search-box { flex: 1 1 100%; }
+            .install-banner { flex-wrap: wrap; gap: 12px; padding: 14px 14px 14px 16px; }
+            .install-text { flex: 1 1 calc(100% - 100px); }
+            .install-banner .pill-btn { flex: 1; justify-content: center; }
             .files-grid { grid-template-columns: 1fr; gap: 16px; }
             .file-card { min-height: 0; }
             .file-card .note-card-delete { opacity: 1; }
@@ -1294,6 +1337,17 @@
     <div class="mode-tabs" id="mode-tabs">
         <h2 class="home-greeting" id="home-greeting"></h2>
         <p class="home-stats" id="home-stats"></p>
+        <div class="install-banner" id="install-banner" hidden>
+            <svg class="install-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3M10 18h4"/></svg>
+            <div class="install-text">
+                <strong>Installer Write sur cet appareil</strong>
+                <span>Une vraie appli sur ton écran d'accueil : elle s'ouvre sans Chrome et marche hors ligne.</span>
+            </div>
+            <button class="pill-btn primary" onclick="installApp()">Installer</button>
+            <button class="install-close" onclick="dismissInstall()" aria-label="Masquer" title="Masquer">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+        </div>
         <div class="home-bar">
             <div class="mode-tab-group" role="group" aria-label="Section">
                 <button class="mode-tab active" data-mode="notes" onclick="switchMode('notes')">Notes</button>
@@ -1483,6 +1537,21 @@
                 <button id="disconnect-btn" class="danger" onclick="disconnectGithub()" style="display:none;">Déconnecter</button>
                 <button onclick="closeSyncModal()">Annuler</button>
                 <button class="primary" onclick="connectGithub()">Connecter</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Install help (iPhone / iPad: Safari has no install button for sites) -->
+    <div class="modal-overlay" id="install-help-modal">
+        <div class="modal">
+            <h2>Installer Write sur l'iPhone</h2>
+            <ol class="install-steps">
+                <li>Ouvre cette page dans <strong>Safari</strong>.</li>
+                <li>Touche le bouton <strong>Partager</strong> (le carré avec une flèche vers le haut).</li>
+                <li>Choisis <strong>« Sur l'écran d'accueil »</strong>, puis <strong>Ajouter</strong>.</li>
+            </ol>
+            <div class="modal-buttons">
+                <button class="primary" onclick="document.getElementById('install-help-modal').classList.remove('active')">Compris</button>
             </div>
         </div>
     </div>
@@ -3212,6 +3281,7 @@
             if (e.key === 'Escape') {
                 toggleFocusMode(false);
                 closeHistory();
+                document.getElementById('install-help-modal').classList.remove('active');
                 closeSyncModal();
                 closeNewNoteModal();
                 closeNewBookModal();
@@ -3273,6 +3343,61 @@
                 }
             }
         });
+
+        // ── Install as an app ──
+        // Chrome / Edge fire beforeinstallprompt when the app can be installed:
+        // it's kept and replayed by the "Installer" button, which opens the
+        // browser's real install dialog (a real app on Android, not a shortcut).
+        // Safari on iPhone has no such event: the button shows the steps instead.
+        const INSTALL_DISMISSED_KEY = 'install-dismissed';
+        let deferredInstallPrompt = null;
+
+        function isInstalledApp() {
+            return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        }
+
+        function isIOS() {
+            return /iphone|ipad|ipod/i.test(navigator.userAgent)
+                || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        }
+
+        function updateInstallBanner() {
+            const show = !isInstalledApp()
+                && localStorage.getItem(INSTALL_DISMISSED_KEY) !== '1'
+                && (deferredInstallPrompt !== null || isIOS());
+            document.getElementById('install-banner').hidden = !show;
+        }
+
+        async function installApp() {
+            if (deferredInstallPrompt) {
+                const prompt = deferredInstallPrompt;
+                deferredInstallPrompt = null;
+                prompt.prompt();
+                await prompt.userChoice;
+                updateInstallBanner();
+            } else if (isIOS()) {
+                document.getElementById('install-help-modal').classList.add('active');
+            }
+        }
+
+        function dismissInstall() {
+            localStorage.setItem(INSTALL_DISMISSED_KEY, '1');
+            updateInstallBanner();
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            updateInstallBanner();
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            updateInstallBanner();
+            showToast('Write est installée sur cet appareil !');
+        });
+
+        updateInstallBanner();
 
         // PWA Service Worker
         if ('serviceWorker' in navigator) {
