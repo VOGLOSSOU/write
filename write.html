@@ -1491,7 +1491,7 @@
     <div class="modal-overlay" id="history-modal">
         <div class="modal history-modal">
             <h2>Historique de l'épisode</h2>
-            <p class="modal-text">Choisis une ancienne version pour la voir, puis restaure-la si besoin. Le texte actuel est gardé dans l'historique.</p>
+            <p class="modal-text">La version juste avant la tienne est déjà choisie. Les flèches ↓ et ↑ remontent ou redescendent d'une version, Entrée restaure. Ton texte actuel reste dans l'historique.</p>
             <div class="history-layout">
                 <div class="history-list" id="history-list"></div>
                 <div class="history-preview" id="history-preview"></div>
@@ -2628,6 +2628,7 @@
             const snaps = await getLocalSnapshots(ep.id);
             for (const s of snaps) addHistoryVersion({ t: s.t, title: s.title, content: s.content, source: s.reason || 'Sur cet appareil' });
             renderHistoryList();
+            selectNewestIfNone();
         }
 
         function closeHistory() {
@@ -2645,10 +2646,33 @@
             return true;
         }
 
+        // Versions from newest to oldest, as listed
+        function sortedHistory() {
+            return [...historyState.versions].sort((a, b) => b.t - a.t);
+        }
+
+        // Preselect the version just before the current text, so that
+        // "Historique" then "Restaurer" is enough to go back one step
+        function selectNewestIfNone() {
+            if (!historyState || historyState.selected !== null || !historyState.versions.length) return;
+            selectHistoryVersion(historyState.versions.indexOf(sortedHistory()[0]));
+        }
+
+        // ↓ goes one version further back, ↑ one version forward
+        function stepHistory(delta) {
+            if (!historyState || !historyState.versions.length) return;
+            const sorted = sortedHistory();
+            const pos = historyState.selected === null ? -1 : sorted.indexOf(historyState.versions[historyState.selected]);
+            const next = Math.min(sorted.length - 1, Math.max(0, pos + delta));
+            selectHistoryVersion(historyState.versions.indexOf(sorted[next]));
+            const active = document.querySelector('#history-list .history-item.active');
+            if (active) active.scrollIntoView({ block: 'nearest' });
+        }
+
         function renderHistoryList() {
             const list = document.getElementById('history-list');
             if (!historyState) return;
-            const versions = [...historyState.versions].sort((a, b) => b.t - a.t);
+            const versions = sortedHistory();
             if (!versions.length) {
                 list.innerHTML = `<div class="history-empty">Aucune ancienne version pour l'instant.${document.getElementById('history-gist-btn').style.display === 'none' ? '' : '<br>Essaie « Chercher dans GitHub ».'}</div>`;
                 return;
@@ -2712,6 +2736,7 @@
                 btn.textContent = 'Chercher plus loin';
                 btn.disabled = !more;
                 renderHistoryList();
+                selectNewestIfNone();
             } catch (err) {
                 status.textContent = `GitHub : ${err.message}`;
                 btn.disabled = false;
@@ -3155,6 +3180,22 @@
 
         // Keyboard shortcuts
         document.addEventListener('keydown', (e) => {
+            // History open: ↓ / ↑ step through versions, Enter restores
+            if (document.getElementById('history-modal').classList.contains('active')) {
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    stepHistory(e.key === 'ArrowDown' ? 1 : -1);
+                    return;
+                }
+                const onOtherButton = document.activeElement && document.activeElement.tagName === 'BUTTON'
+                    && !document.activeElement.classList.contains('history-item');
+                if (e.key === 'Enter' && !onOtherButton && historyState && historyState.selected !== null) {
+                    e.preventDefault();
+                    restoreHistoryVersion();
+                    return;
+                }
+            }
+
             // Enter in new-note modal
             if (e.key === 'Enter' && document.getElementById('new-note-modal').classList.contains('active')) {
                 e.preventDefault();
